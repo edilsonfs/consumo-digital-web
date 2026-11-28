@@ -89,7 +89,8 @@ function usuarioPublico(linha) {
     email: linha.email,
     papel: linha.papel,
     grupo_id: linha.grupo_id,
-    deve_trocar_senha: Boolean(linha.deve_trocar_senha)
+    /* Aluno entra sem senha (escolhe o nome na lista); a troca obrigatória só vale para quem tem senha. */
+    deve_trocar_senha: linha.papel !== 'aluno' && Boolean(linha.deve_trocar_senha)
   };
 }
 

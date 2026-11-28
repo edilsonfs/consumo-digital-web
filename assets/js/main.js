@@ -1,28 +1,23 @@
 /* Ponto de entrada: desenha a página, cuida das rotas e distribui os eventos para as telas. */
-import { iniciarSessao, sair, selecionarCaso, selecionarGrupo } from './dados.js';
+import { carregarContasDeEntrada, iniciarSessao, sair, selecionarCaso, selecionarGrupo } from './dados.js';
 import { estado, ehGestor, reiniciarEstado } from './estado.js';
 import { html } from './html.js';
 import { registrarPainel } from './painel.js';
 import { haAlteracoesPendentes, observarSalvamento, tentarDeNovo } from './salvar.js';
-import { tela as agente } from './telas/agente.js';
-import { tela as ativos } from './telas/ativos.js';
 import { tela as comparacao } from './telas/comparacao.js';
 import { tela as conta } from './telas/conta.js';
 import { tela as contas } from './telas/contas.js';
 import { tela as diagnostico } from './telas/diagnostico.js';
-import { formulariosDeEntrada, renderizarEntrada } from './telas/entrada.js';
+import { formulariosDeEntrada, mudancasDeEntrada, renderizarEntrada } from './telas/entrada.js';
 import { tela as parecer } from './telas/parecer.js';
-import { tela as privacidade } from './telas/privacidade.js';
 import { tela as publicidade } from './telas/influenciadores.js';
-import { tela as skill } from './telas/skill.js';
 import { tela as triagem } from './telas/triagem.js';
 
-const TELAS = { triagem, diagnostico, comparacao, parecer, agente, publicidade, dados: privacidade, ativos, skill, contas, conta };
+const TELAS = { triagem, diagnostico, comparacao, parecer, publicidade, contas, conta };
 const MENU = [
   ['Casos', ['triagem']],
   ['Documentos', ['diagnostico', 'comparacao', 'parecer']],
-  ['Temas', ['agente', 'publicidade', 'dados', 'ativos']],
-  ['Skill', ['skill']]
+  ['Temas', ['publicidade']]
 ];
 const ROTA_INICIAL = 'triagem';
 const raiz = document.getElementById('raiz');
@@ -178,6 +173,7 @@ const ACOES_GERAIS = {
 };
 
 const MUDANCAS_GERAIS = {
+  ...mudancasDeEntrada,
   'escolher-grupo': (_indice, elemento) => selecionarGrupo(Number(elemento.value)),
   'escolher-caso': (_indice, elemento) => selecionarCaso(Number(elemento.value))
 };
@@ -238,8 +234,10 @@ document.addEventListener('click', (evento) => {
 window.addEventListener('sessao-encerrada', () => {
   reiniciarEstado();
   estado.fase = 'entrada';
-  estado.falhaDeEntrada = 'Sua sessão terminou. Entre de novo para continuar.';
-  redesenhar();
+  carregarContasDeEntrada().then(() => {
+    estado.falhaDeEntrada = 'Sua sessão terminou. Entre de novo para continuar.';
+    redesenhar();
+  });
 });
 window.addEventListener('beforeunload', (evento) => {
   if (haAlteracoesPendentes()) { evento.preventDefault(); }

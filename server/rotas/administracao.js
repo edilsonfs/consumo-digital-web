@@ -99,8 +99,8 @@ function rotasDeAdministracao({ db }) {
       const { lastInsertRowid } = db.prepare('INSERT INTO usuarios (nome, email, senha_hash, papel, grupo_id) VALUES (?, ?, ?, ?, ?)')
         .run(dados.nome, dados.email, hash, dados.papel, grupoId);
       const usuario = db.prepare(`SELECT ${CAMPOS_DO_USUARIO} FROM usuarios WHERE id = ?`).get(lastInsertRowid);
-      /* A senha inicial aparece só nesta resposta; no banco fica apenas o hash. */
-      res.status(201).json({ usuario: formatarUsuario(usuario), senha_inicial: senhaInicial });
+      /* A senha inicial aparece só nesta resposta; no banco fica apenas o hash. Aluno entra sem senha e não recebe nenhuma. */
+      res.status(201).json({ usuario: formatarUsuario(usuario), ...(dados.papel === 'aluno' ? {} : { senha_inicial: senhaInicial }) });
     } catch (erro) {
       throw traduzirErroDeUnicidade(erro, 'Já existe uma conta com esse e-mail.');
     }

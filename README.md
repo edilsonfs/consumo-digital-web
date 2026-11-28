@@ -10,7 +10,9 @@ Os exemplos que acompanham o sistema são fictícios e identificados como tais. 
 
 ## Telas
 
-Triagem do caso · Diagnóstico da Opacidade (com módulo de IA generativa) · Comparação de provedores (Anexo I) · Parecer e apêndice · Agente de IA · Publicidade · Dados · Ativos digitais (Anexo II) · Skill v0.2 e entregas · Contas e grupos (professor e administrador).
+Triagem do caso · Diagnóstico da Opacidade (com módulo de IA generativa) · Comparação de provedores (Anexo I) · Parecer e apêndice · Publicidade · Contas e grupos (professor e administrador).
+
+As telas Agente de IA, Dados, Ativos digitais e Skill foram retiradas em 28/11/2026. O resumo jurídico desses temas continua na triagem, no cartão do tipo de problema. O código das telas está no histórico do git, e as rotas de servidor do Anexo II (transações) e das anotações do grupo continuam existindo, sem tela.
 
 ## Para quem é
 
@@ -43,7 +45,19 @@ cp .env.example .env      # preencha ADMIN_EMAIL e ADMIN_SENHA; para http://loca
 npm start                 # http://localhost:3000
 ```
 
-Na primeira partida o servidor cria o administrador com `ADMIN_EMAIL` e `ADMIN_SENHA`. No primeiro acesso ele é obrigado a trocar a senha. Depois: **Contas e grupos** → criar os grupos → criar as contas. Cada conta nasce com uma senha inicial, mostrada uma única vez.
+Na primeira partida o servidor cria o administrador com `ADMIN_EMAIL` e `ADMIN_SENHA`. No primeiro acesso ele é obrigado a trocar a senha. Depois: **Contas e grupos** → criar os grupos → criar as contas.
+
+## Entrada
+
+A tela de entrada mostra a lista de contas ativas. **Aluno entra escolhendo o próprio nome, sem senha.** Professor e administrador escolhem o nome e digitam a senha; a conta deles nasce com uma senha inicial, mostrada uma única vez, que precisa ser trocada no primeiro acesso.
+
+O que isso significa, em um site público:
+
+- Qualquer pessoa que abra o endereço vê os nomes das contas e pode entrar como qualquer aluno, ver e alterar os dados do grupo dele.
+- A marca de validação humana do parecer deixa de provar quem a fez.
+- A senha do administrador é a única barreira para criar e desativar contas. Ela fica só no banco, nunca no repositório.
+
+É uma escolha de praticidade para uso em sala, com dados fictícios ou de exercício. Para dados que não possam ser vistos por terceiros, volte a exigir senha dos alunos.
 
 Com Docker: `docker compose up --build` (o banco fica no volume `consumo-digital-dados`).
 
@@ -62,7 +76,7 @@ Nenhum segredo vai para o repositório: `.env` está no `.gitignore`.
 
 ## Perfis
 
-- **Aluno**: vê e edita só os dados do próprio grupo. Só integrante do grupo marca a validação humana e a declaração de uso de IA.
+- **Aluno**: entra sem senha; vê e edita só os dados do próprio grupo. Só conta de integrante do grupo marca a validação humana e a declaração de uso de IA.
 - **Professor**: vê todos os grupos, cria grupos e contas de aluno.
 - **Administrador**: tudo o que o professor faz, mais contas de professor e de administrador.
 
@@ -70,7 +84,7 @@ Nenhum segredo vai para o repositório: `.env` está no `.gitignore`.
 
 ```bash
 npm run lint       # ESLint
-npm test           # 134 testes com cobertura (node:test)
+npm test           # 143 testes com cobertura (node:test)
 npm run verificar  # os dois
 ```
 

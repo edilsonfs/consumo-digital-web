@@ -47,9 +47,10 @@ function criarApp({ db, config, fetchImpl = globalThis.fetch }) {
   const api = express.Router();
   api.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   api.use(identificarCliente(config.netlify));
-  api.use(limitarRequisicoes({ janelaMs: JANELA_GERAL_MS, max: REQUISICOES_POR_JANELA, chave: (req) => req.ipDoCliente }));
-  api.use(express.json({ limit: TAMANHO_MAXIMO_DO_CORPO }));
   api.use(auth.carregarSessao(db));
+  /* Com sessão, o limite geral é por conta: uma turma inteira costuma sair pelo mesmo IP. Sem sessão, por IP. */
+  api.use(limitarRequisicoes({ janelaMs: JANELA_GERAL_MS, max: REQUISICOES_POR_JANELA, chave: (req) => (req.usuario ? `conta:${req.usuario.id}` : `ip:${req.ipDoCliente}`) }));
+  api.use(express.json({ limit: TAMANHO_MAXIMO_DO_CORPO }));
   api.use(auth.protegerContraCsrf);
   api.use('/auth', rotasDeAutenticacao(contexto));
   api.use(auth.exigirLogin, auth.exigirSenhaDefinitiva);

@@ -13,6 +13,8 @@ export class ErroApi extends Error {
   }
 }
 
+/* Nestas rotas, 401 quer dizer "ainda não entrou" ou "senha errada", e não sessão encerrada. */
+const ROTAS_DE_ENTRADA = new Set(['/auth/login', '/auth/entrar', '/auth/me']);
 const MENSAGEM_SEM_CONEXAO = 'Sem conexão com o servidor. Confira a internet e tente de novo.';
 
 export async function api(metodo, caminho, corpo) {
@@ -31,7 +33,7 @@ export async function api(metodo, caminho, corpo) {
   const ehJson = (resposta.headers.get('content-type') || '').includes('application/json');
   const dados = ehJson ? await resposta.json() : null;
   if (!resposta.ok) {
-    if (resposta.status === 401 && caminho !== '/auth/login' && caminho !== '/auth/me') {
+    if (resposta.status === 401 && !ROTAS_DE_ENTRADA.has(caminho)) {
       window.dispatchEvent(new CustomEvent('sessao-encerrada'));
     }
     throw new ErroApi(resposta.status, (dados && dados.erro) || 'O servidor não respondeu como esperado.', dados);

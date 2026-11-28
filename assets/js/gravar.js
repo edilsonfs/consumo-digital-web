@@ -79,6 +79,3 @@ export function gravarComparacao() {
   return api('PUT', `/grupos/${estado.grupoId}/comparacao`, corpo);
 }
 
-export function gravarAnotacoes() {
-  return api('PUT', `/grupos/${estado.grupoId}/anotacoes`, estado.dadosDoGrupo.anotacoes);
-}

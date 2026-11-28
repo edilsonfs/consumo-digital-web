@@ -32,7 +32,7 @@ Veredito pelo critério do ECC: **bloqueado para receber persistência** até re
 
 | # | Sev. | Achado | Onde | Situação na v0.3 |
 |---|---|---|---|---|
-| Q1 | ALTO | Nenhum teste automatizado, lint ou integração contínua. As regras de domínio (índice, média ponderada, conferência) não tinham verificação. | projeto inteiro | Resolvido. 134 testes (`node:test`), 98% de linhas cobertas no servidor e no domínio, ESLint. Modelo de GitHub Actions em `docs/ci-github-actions.yml`, ainda não ativado. |
+| Q1 | ALTO | Nenhum teste automatizado, lint ou integração contínua. As regras de domínio (índice, média ponderada, conferência) não tinham verificação. | projeto inteiro | Resolvido. 143 testes (`node:test`), 98% de linhas cobertas no servidor e no domínio, ESLint. Modelo de GitHub Actions em `docs/ci-github-actions.yml`, ainda não ativado. |
 | Q2 | MÉDIO | Arquivo único com 30 linhas acima de 300 caracteres (a maior com 1.000); cada tela é uma expressão só. Difícil de ler, revisar e comparar em diff. | `assets/app.js` | Resolvido. Um módulo por tela, nenhum arquivo acima de 300 linhas. |
 | Q3 | MÉDIO | Nomes de uma letra para as estruturas centrais (`S`, `D`, `V`, `ACT`, `EXP`). | `assets/app.js:3-16, 230-249` | Resolvido. Nomes descritivos em português. |
 | Q4 | MÉDIO | Estado global alterado no lugar (`S.x = ...`, `toggle`). | `assets/app.js:228-248` | Melhorado. Dados do grupo são trocados por cópias (`alterarPacote`, `alterarResposta`); só o estado de visualização é alterado no lugar. |
@@ -62,7 +62,7 @@ Contraste medido com a fórmula de luminância relativa da WCAG sobre os valores
 | Verificação | Resultado |
 |---|---|
 | `npm run lint` (ESLint) | sem erros nem avisos |
-| `npm test` | 134 testes, 0 falhas; cobertura de linhas 98,4%, de ramos 87,2% |
+| `npm test` | 143 testes, 0 falhas; cobertura de linhas 98,4%, de ramos 87,8% |
 | Parecer completo | exemplo fictício → objeto e metodologia montados por código, três seções redigidas pelo DeepSeek em cerca de 20 s, 4,3 a 4,7 páginas, trecho não conferido ressalvado, texto mantido após recarregar |
 | Checklist de publicidade | anúncio fictício → 6 pontos respondidos pelo DeepSeek (3 não atendem, 1 atende, 2 fatos), trechos conferidos no texto do anúncio, correção pelo grupo mantida após recarregar |
 | Fluxo da triagem | link real de termos → cópia arquivada pela Wayback Machine → 14 perguntas respondidas pelo DeepSeek, todos os trechos conferidos → trilha leva ao parecer |
@@ -77,6 +77,8 @@ Contraste medido com a fórmula de luminância relativa da WCAG sobre os valores
 Não verificado: construção da imagem Docker nesta máquina (o Docker Desktop estava desligado), leitor de tela real (VoiceOver, NVDA), Firefox e Safari, e teste de carga.
 
 ## 4. Limites conhecidos da v0.3
+
+- **Alunos entram sem senha (desde 28/11/2026).** Por decisão do responsável pelo projeto, a conta de aluno é escolhida em uma lista pública. Qualquer pessoa com o endereço pode entrar como qualquer aluno. Isso reabre, para contas de aluno, o achado S2 desta auditoria (autenticação e separação entre grupos): a separação continua no código, mas não é mais uma barreira de segurança.
 
 - **Hash e chave privada têm o mesmo formato** (64 hexadecimais). O campo "código da transação" precisa aceitar esse formato, então uma chave colada ali não é distinguível por código. Os demais campos a recusam.
 - **Edição simultânea**: se dois integrantes editam o mesmo campo ao mesmo tempo, vale a última gravação. Não há aviso de conflito.

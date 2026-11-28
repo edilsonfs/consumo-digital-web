@@ -17,7 +17,7 @@ Estado atual (v0.3): front-end sem etapa de build, servidor Node.js (Express) e 
 
 Fluxo de tela: clique → `acoes[nome]` altera o estado e grava → redesenho completo com o foco restaurado. Digitação → `campos[nome]` altera o estado e agenda a gravação → só as regiões calculadas são redesenhadas, para o cursor não sair do campo.
 
-Rotas de tela: `triagem`, `diagnostico`, `comparacao`, `parecer`, `agente`, `publicidade`, `dados`, `ativos`, `skill`, `contas` (professor e administrador), `conta`.
+Rotas de tela: `triagem`, `diagnostico`, `comparacao`, `parecer`, `publicidade`, `contas` (professor e administrador), `conta`. As telas `agente`, `dados`, `ativos` e `skill` foram retiradas em 28/11/2026.
 
 ## 2. Regras de domínio que o código já embute
 
@@ -67,7 +67,9 @@ Toda rota fora de `/api/auth` exige sessão. Toda alteração exige `Content-Typ
 
 | Método e rota | Função |
 |---|---|
-| `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` · `POST /api/auth/senha` | Sessão e troca de senha |
+| `GET /api/auth/contas` | Lista pública das contas ativas para a tela de entrada: só id, nome, papel e grupo |
+| `POST /api/auth/entrar` | Entrada pela conta escolhida: aluno sem senha; professor e administrador com senha |
+| `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` · `POST /api/auth/senha` | Entrada por e-mail e senha (mantida para contas com senha), sessão e troca de senha |
 | `GET /api/grupos` · `POST /api/grupos` · `PUT /api/grupos/:id` | Grupos (criar e editar: professor e administrador) |
 | `GET /api/usuarios` · `POST /api/usuarios` · `PATCH /api/usuarios/:id` | Contas (professor e administrador); devolve a senha inicial uma única vez |
 | `GET /api/casos?grupo_id=` · `POST /api/casos` · `GET`, `PATCH`, `DELETE /api/casos/:id` | Casos e triagem; `GET` devolve diagnóstico, respostas, índice, parecer e consultas |
@@ -95,8 +97,9 @@ As exportações em CSV e TXT continuam sendo geradas no navegador, a partir dos
 
 ## 6. Autenticação e privacidade
 
-- Sem cadastro aberto: administrador e professor criam as contas; a senha inicial é trocada no primeiro acesso.
-- Cada grupo só enxerga seus dados; professor enxerga os da turma.
+- Sem cadastro aberto: administrador e professor criam as contas. Aluno entra escolhendo o nome na lista, sem senha; professor e administrador entram com senha, e a senha inicial é trocada no primeiro acesso.
+- O limite de tentativas de entrada vale só para contas com senha. O limite geral de requisições é contado por conta quando há sessão e por IP quando não há: uma turma inteira costuma sair pelo mesmo IP.
+- Cada conta de aluno só abre os dados do próprio grupo; professor enxerga os da turma. Como aluno entra sem senha, essa separação organiza o trabalho, mas não protege os dados de quem conhece o endereço do site.
 - Política de privacidade e base legal definidas antes de guardar qualquer dado (LGPD).
 - Backups e descarte ao fim da disciplina.
 

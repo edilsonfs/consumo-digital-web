@@ -124,12 +124,13 @@ test('contas e senha inicial', async (t) => {
     const administrador = await professora.post('/api/usuarios', { nome: 'Outro', email: 'outro@teste.br', papel: 'admin' });
 
     assert.equal(aluno.status, 201);
-    assert.equal(aluno.dados.senha_inicial.length, 14);
+    /* Aluno entra sem senha: a criação da conta não devolve senha nenhuma. */
+    assert.equal(aluno.dados.senha_inicial, undefined);
     assert.equal(administrador.status, 403);
   });
 
-  await t.test('conta nova precisa trocar a senha inicial antes de usar o sistema', async () => {
-    const criada = await admin.post('/api/usuarios', { nome: 'Calouro', email: 'calouro@teste.br', papel: 'aluno', grupo_id: ambiente.grupoB });
+  await t.test('conta nova de professor precisa trocar a senha inicial antes de usar o sistema', async () => {
+    const criada = await admin.post('/api/usuarios', { nome: 'Calouro', email: 'calouro@teste.br', papel: 'professor' });
     const calouro = ambiente.novoCliente();
     await calouro.entrar('calouro@teste.br', criada.dados.senha_inicial);
 
@@ -141,7 +142,8 @@ test('contas e senha inicial', async (t) => {
     assert.equal(antes.dados.codigo, 'trocar_senha');
     assert.equal(troca.status, 200);
     assert.equal(depois.status, 200);
-    assert.deepEqual(depois.dados.grupos.map((g) => g.id), [ambiente.grupoB]);
+    assert.equal(criada.dados.senha_inicial.length, 14);
+    assert.ok(depois.dados.grupos.length >= 2);
   });
 
   await t.test('senha nova curta é recusada', async () => {

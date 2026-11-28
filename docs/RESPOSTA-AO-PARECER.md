@@ -24,7 +24,7 @@ O parecer avalia a skill (`consumo-digital-diagnostico/SKILL.md`), não o aplica
 | Os quatro modos de uso | Não foi possível conferir: os modos estão descritos na skill, que não está disponível aqui. |
 | "A IA não é a jurista" | Atende em parte. Ver seção 5, ponto 1. |
 | A pergunta pela data do fato | **Ajustado.** A triagem não tinha o campo. Agora pergunta a data do fato e mostra se ela é anterior ou posterior a 05/08/2025, quando a tese do Tema 987 passa a produzir efeitos, nos tipos de caso em que isso importa. |
-| Agente de IA tratado como questão aberta | Atende. A tela Agente de IA abre com o aviso "Questão em aberto" e apresenta hipóteses, cada uma com fundamento e ressalva. |
+| Agente de IA tratado como questão aberta | Atende em parte. A tela Agente de IA foi retirada em 28/11/2026. O tipo de problema "Agente de IA" continua na triagem, com o status "Questão em aberto" e o resumo das hipóteses, sem o mapa de atores. |
 | O gabarito de teste | Atende. O exemplo fictício ("Plataforma Exemplo") preenche as 16 dimensões e reproduz índice de 70%, com um trecho propositalmente não conferido. |
 
 ## 3. Pendências prioritárias
@@ -53,11 +53,11 @@ O parecer avalia a skill (`consumo-digital-diagnostico/SKILL.md`), não o aplica
 | Ponto do parecer | No aplicativo |
 |---|---|
 | "literárias" em vez de "literais"; "diligênte" | Atende: os dois erros não aparecem nas telas nem nos dados. |
-| Régua de notas com uma só redação | **Ajustado.** O próprio aplicativo tinha duas variações. Agora a redação está em um lugar só e é usada nas telas, nas instruções da IA e na metodologia do parecer: 0 = claro e favorável ao consumidor; 1 = pequenas lacunas; 2 = vago, genérico ou desfavorável; 3 = omisso em ponto essencial ou cláusula fortemente desfavorável. A tela Skill mostra a régua para ser copiada. |
+| Régua de notas com uma só redação | **Ajustado.** O próprio aplicativo tinha duas variações. Agora a redação está em um lugar só e é usada nas telas, nas instruções da IA e na metodologia do parecer: 0 = claro e favorável ao consumidor; 1 = pequenas lacunas; 2 = vago, genérico ou desfavorável; 3 = omisso em ponto essencial ou cláusula fortemente desfavorável. A régua aparece no diagnóstico, de onde pode ser copiada para a skill (a tela Skill foi retirada em 28/11/2026). |
 | Modo D e gabarito com o eixo E | Não se aplica ao modo D. O exemplo fictício já inclui o eixo E. |
 | Publicidade: arts. 36 e 38, guia do CONAR, conteúdo gerado por IA ou influenciador virtual | **Ajustado.** Os arts. 30, 36, 37 e 38 já estavam no checklist. Entraram dois pontos: aviso em destaque conforme a orientação do CONAR, e conteúdo gerado por IA ou influenciador virtual. As referências ao CONAR estão marcadas "conferir". |
-| Dados: art. 43 do CDC e destaque para o art. 6º, IX, da LGPD | **Ajustado.** Os dois já eram citados em cenários específicos; agora têm um cartão próprio, valendo para todos os cenários. |
-| Ativos virtuais: Lei 14.478/2022, Resoluções BCB 519 a 521/2025, prova em blockchain | Atende: tela Ativos digitais e Anexo II. |
+| Dados: art. 43 do CDC e destaque para o art. 6º, IX, da LGPD | Atende em parte. A tela Dados foi retirada em 28/11/2026. Os dois dispositivos continuam citados na triagem, no tipo de problema "Decisão automatizada ou dados". |
+| Ativos virtuais: Lei 14.478/2022, Resoluções BCB 519 a 521/2025, prova em blockchain | Atende em parte. A tela Ativos digitais foi retirada em 28/11/2026, e com ela o registro do Anexo II e o quadro sobre a prova em blockchain. A lei e as resoluções continuam citadas na triagem, no tipo de problema "Ativos digitais (cripto)". |
 | Oficina de IA generativa: registro de ferramenta, data e prompt, PDF dos Termos, NotebookLM | **Ajustado.** O registro já existia. A tela ganhou os passos da oficina, com o PDF dos Termos e o uso do NotebookLM. Os passos foram redigidos a partir do parecer, sem o guia do Módulo 2. |
 
 Dois ajustes de rigor feitos nesta conferência, além dos pedidos pelo parecer:

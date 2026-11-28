@@ -25,10 +25,13 @@ function render() {
       </div>
       <aside class="coluna">
         <div class="pilha">
-          <h2>Trocar a senha</h2>
-          ${falha ? html`<p class="aviso erro" role="alert">${falha}</p>` : ''}
-          ${ok ? html`<p class="aviso info" role="status"><strong>Senha trocada.</strong> As outras sessões desta conta foram encerradas.</p>` : ''}
-          ${formularioDeSenha({ obrigatoria: false })}
+          ${usuario.papel === 'aluno' ? html`
+            <h2>Entrada sem senha</h2>
+            <p class="aviso neutro" role="note">Contas de aluno entram escolhendo o nome na lista, sem senha. Ao terminar em um computador compartilhado, use <strong>Sair</strong> no menu da conta.</p>` : html`
+            <h2>Trocar a senha</h2>
+            ${falha ? html`<p class="aviso erro" role="alert">${falha}</p>` : ''}
+            ${ok ? html`<p class="aviso info" role="status"><strong>Senha trocada.</strong> As outras sessões desta conta foram encerradas.</p>` : ''}
+            ${formularioDeSenha({ obrigatoria: false })}`}
         </div>
       </aside>
     </div>`;

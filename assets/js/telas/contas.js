@@ -36,10 +36,10 @@ function linhaDoUsuario(usuario) {
       <th scope="row">${usuario.nome}<span class="legenda">${usuario.email}</span></th>
       <td>${PAPEIS[usuario.papel]}</td>
       <td>${usuario.papel === 'aluno' ? nomeDoGrupo(usuario.grupo_id) : '–'}</td>
-      <td>${usuario.ativo ? (usuario.deve_trocar_senha ? emblema('Senha inicial') : emblema('Ativa', 'ok')) : emblema('Desativada')}</td>
+      <td>${usuario.ativo ? (usuario.deve_trocar_senha && usuario.papel !== 'aluno' ? emblema('Senha inicial') : emblema('Ativa', 'ok')) : emblema('Desativada')}</td>
       <td>${gerenciavel ? html`
         <div class="linha-acoes">
-          <button type="button" class="botao simples" data-a="ct-senha" data-i="${usuario.id}" aria-label="Gerar nova senha para ${usuario.nome}">Nova senha</button>
+          ${usuario.papel === 'aluno' ? '' : html`<button type="button" class="botao simples" data-a="ct-senha" data-i="${usuario.id}" aria-label="Gerar nova senha para ${usuario.nome}">Nova senha</button>`}
           <button type="button" class="botao simples ${usuario.ativo ? 'destrutivo' : ''}" data-a="ct-ativo" data-i="${usuario.id}" aria-label="${usuario.ativo ? 'Desativar' : 'Reativar'} a conta de ${usuario.nome}">${usuario.ativo ? 'Desativar' : 'Reativar'}</button>
         </div>` : usuario.id === estado.usuario.id ? html`<span class="legenda">Você</span>` : ''}</td>
     </tr>`;
@@ -49,7 +49,7 @@ function render() {
   const usuarios = estado.usuarios || [];
   const { falha } = visao();
   return html`
-    ${cabecalho('Contas e grupos', 'O professor cria os grupos e as contas. Cada aluno entra com a senha inicial e precisa trocá-la no primeiro acesso. Cada grupo só enxerga os próprios dados.')}
+    ${cabecalho('Contas e grupos', 'O professor cria os grupos e as contas. Alunos entram escolhendo o próprio nome, sem senha; professores e administradores entram com senha. Cada conta de aluno só abre os dados do próprio grupo.')}
     ${falha ? html`<div class="avisos"><p class="aviso erro" role="alert">${falha}</p></div>` : ''}
     <div class="colunas">
       <div class="coluna">
@@ -96,7 +96,7 @@ function render() {
               ${estado.grupos.length ? estado.grupos.map((grupo) => html`<option value="${grupo.id}">${grupo.nome}</option>`) : html`<option value="">Crie um grupo primeiro</option>`}
             </select>
           </div>
-          <p class="legenda">O sistema gera a senha inicial e a mostra uma única vez. Guardamos nome e e-mail apenas para o acesso; os dados são descartados ao fim da disciplina.</p>
+          <p class="legenda">Conta de aluno não tem senha: o nome aparece na lista da tela de entrada, à vista de qualquer pessoa que abra o site. Para professor e administrador, o sistema gera a senha inicial e a mostra uma única vez.</p>
           <div><button type="submit" class="botao primario">Criar conta</button></div>
         </form>
       </aside>
@@ -172,7 +172,7 @@ export const tela = {
         grupo_id: papel === 'aluno' && dados.get('grupo_id') ? Number(dados.get('grupo_id')) : null
       });
       estado.usuarios = [...estado.usuarios, usuario];
-      visao().senhaGerada = { nome: usuario.nome, senha };
+      visao().senhaGerada = senha ? { nome: usuario.nome, senha } : null;
     })
   }
 };

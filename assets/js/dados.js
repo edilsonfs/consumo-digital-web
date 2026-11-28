@@ -16,13 +16,26 @@ export async function iniciarSessao() {
     aplicarSessao(await api('GET', '/auth/me'));
   } catch (erro) {
     estado.fase = erro.status === 401 ? 'entrada' : 'sem-servidor';
+    if (estado.fase === 'entrada') { await carregarContasDeEntrada(); }
     return;
   }
   if (estado.fase === 'app') { await carregarGrupos(); }
 }
 
-export async function entrar(email, senha) {
-  aplicarSessao(await api('POST', '/auth/login', { email, senha }));
+/** Nomes das contas para a tela de entrada. Se a lista não vier, a tela mostra a falha em vez de travar. */
+export async function carregarContasDeEntrada() {
+  try {
+    const { contas } = await api('GET', '/auth/contas');
+    estado.entrada = { contas, selecionada: null };
+  } catch (erro) {
+    estado.entrada = { contas: [], selecionada: null };
+    estado.falhaDeEntrada = erro.message;
+  }
+}
+
+/** Entra com a conta escolhida na lista. Só professor e administrador enviam senha. */
+export async function entrar(usuarioId, senha) {
+  aplicarSessao(await api('POST', '/auth/entrar', { usuario_id: usuarioId, ...(senha ? { senha } : {}) }));
   if (estado.fase === 'app') { await carregarGrupos(); }
 }
 
@@ -36,6 +49,7 @@ export async function sair() {
   try { await api('POST', '/auth/logout'); } catch { /* a sessão local é encerrada de qualquer forma */ }
   reiniciarEstado();
   estado.fase = 'entrada';
+  await carregarContasDeEntrada();
 }
 
 export async function carregarGrupos() {

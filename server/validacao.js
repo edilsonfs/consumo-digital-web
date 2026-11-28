@@ -48,6 +48,7 @@ const marcados = (total) => z.array(z.number().int().min(0).max(total - 1)).max(
 
 const esquemas = {
   login: z.strictObject({ email, senha: z.string().min(1).max(LIMITES.senhaMaxima) }),
+  entrada: z.strictObject({ usuario_id: identificador, senha: z.string().max(LIMITES.senhaMaxima).optional() }),
   trocaDeSenha: z.strictObject({ atual: z.string().min(1).max(LIMITES.senhaMaxima), nova: senhaNova }),
 
   grupo: z.strictObject({ nome: textoObrigatorio(80), turma: texto(80).default('') }),

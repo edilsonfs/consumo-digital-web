@@ -20,6 +20,8 @@ function tratarErros(erro, _req, res, _next) {
   if (erro instanceof ErroHttp) {
     return res.status(erro.status).json({ erro: erro.message, ...(erro.detalhes || {}) });
   }
+  /* Arquivo que não existe em /assets: o servidor de arquivos avisa com um erro 404, que não é falha interna. */
+  if (erro.status === 404 || erro.statusCode === 404) { return res.status(404).type('text/plain').send('Arquivo não encontrado.'); }
   if (erro.type === 'entity.too.large') { return res.status(413).json({ erro: 'O conteúdo enviado é grande demais.' }); }
   if (erro.type === 'entity.parse.failed') { return res.status(400).json({ erro: 'Os dados enviados não são um JSON válido.' }); }
   console.error('[erro]', erro);

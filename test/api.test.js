@@ -91,6 +91,9 @@ test('autenticação', async (t) => {
     assert.equal((await cliente.get('/.env')).status, 404);
     assert.equal((await cliente.get('/assets/../package.json')).status, 404);
     assert.equal((await cliente.get('/assets/dominio.js')).status, 200);
+    /* Arquivo inexistente responde 404, e não erro interno. */
+    assert.equal((await cliente.get('/assets/js/telas/skill.js')).status, 404);
+    assert.equal((await cliente.get('/assets/nao-existe.css')).status, 404);
   });
 });
 

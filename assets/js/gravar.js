@@ -19,8 +19,8 @@ function aplicarConferencia(respostasDoServidor, indice) {
 }
 
 export function gravarCaso() {
-  const { id, titulo, tipo, descricao_curta, provas } = estado.pacote.caso;
-  return api('PATCH', `/casos/${id}`, { titulo, tipo, descricao_curta, provas });
+  const { id, titulo, tipo, descricao_curta, data_fato, provas } = estado.pacote.caso;
+  return api('PATCH', `/casos/${id}`, { titulo, tipo, descricao_curta, data_fato, provas });
 }
 
 /** Grava o texto do anúncio e o checklist de publicidade; o servidor devolve a conferência dos trechos. */
@@ -59,6 +59,16 @@ export const gravarParecer = (campos) => async () => {
     estado.pacote = { ...estado.pacote, parecer: { ...estado.pacote.parecer, validado_em, declarado_em } };
   }
 };
+
+/** Grava o texto redigido pela IA. O servidor zera a validação humana: minuta nova nunca fica validada. */
+export async function gravarMinutaDeIa() {
+  const { caso, parecer } = estado.pacote;
+  const resposta = await api('PUT', `/casos/${caso.id}/parecer`, { texto: parecer.texto, minuta_de_ia: true });
+  if (estado.pacote && estado.pacote.caso.id === caso.id) {
+    const { validado_humano, validado_em } = resposta.parecer;
+    estado.pacote = { ...estado.pacote, parecer: { ...estado.pacote.parecer, validado_humano, validado_em } };
+  }
+}
 
 export function gravarComparacao() {
   const { divergencia_destacada, provedores } = estado.dadosDoGrupo.comparacao;

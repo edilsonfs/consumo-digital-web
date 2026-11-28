@@ -96,6 +96,33 @@ test('conferência devolve null para omisso, vazio e resposta descritiva', () =>
   assert.equal(dominio.conferirTrecho('[Descrição: documento de 48 páginas]', 'qualquer texto'), null);
 });
 
+test('conferência ignora caracteres invisíveis, espaço antes de ponto e pontuação de título', () => {
+  const invisivel = String.fromCharCode(0x2060);
+  const fonte = `Privacy. Our privacy policy${invisivel} ${invisivel} explains how we collect data by following this article ${invisivel} . Please note the limits.\nCopyright complaints\nIf you believe that your rights have been infringed, tell us.`;
+
+  assert.equal(dominio.conferirTrecho('Our privacy policy explains how we collect data', fonte), true);
+  assert.equal(dominio.conferirTrecho('by following this article. Please note the limits.', fonte), true);
+  assert.equal(dominio.conferirTrecho('Copyright complaints. If you believe that your rights have been infringed', fonte), true);
+});
+
+test('conferência continua recusando palavra trocada, acrescentada ou retirada', () => {
+  const fonte = 'Podemos alterar estes termos a qualquer momento, e o uso continuado significa aceitação.';
+
+  assert.equal(dominio.conferirTrecho('Podemos alterar estes termos a qualquer momento', fonte), true);
+  assert.equal(dominio.conferirTrecho('Podemos mudar estes termos a qualquer momento', fonte), false);
+  assert.equal(dominio.conferirTrecho('Podemos alterar estes termos a qualquer momento, sem aviso', fonte), false);
+  assert.equal(dominio.conferirTrecho('Podemos alterar termos a qualquer momento', fonte), false);
+  assert.equal(dominio.conferirTrecho('Não podemos alterar estes termos a qualquer momento', fonte), false);
+});
+
+test('conferência compara palavras inteiras e distingue acentos', () => {
+  const fonte = 'A empresa responde por parte dos danos. O usuário está ciente.';
+
+  assert.equal(dominio.conferirTrecho('responde por arte dos danos', fonte), false);
+  assert.equal(dominio.conferirTrecho('O usuário esta ciente', fonte), false);
+  assert.equal(dominio.conferirTrecho('o usuário está ciente', fonte), true);
+});
+
 test('conferência sem texto-fonte não confirma trecho algum', () => {
   assert.equal(dominio.conferirTrecho('Uma cláusula qualquer do contrato', ''), false);
 });

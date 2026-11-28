@@ -45,6 +45,7 @@ function editorDaDimensao(item) {
     <div class="abre-corpo">
       <div class="pilha junta"><span class="rotulo">Pergunta ${item.pid}</span><p>${item.prompt}</p></div>
       <div class="pilha junta"><span class="rotulo">Parâmetro legal</span><p>${item.param}</p></div>
+      ${item.relacao ? html`<div class="pilha junta"><span class="rotulo">Relação com a régua base</span><p>${item.relacao}</p></div>` : ''}
       <div class="pilha junta">
         <span class="campo-rotulo" id="nota-rotulo-${item.n}">Nota de opacidade</span>
         <div class="escolha-nota" role="group" aria-labelledby="nota-rotulo-${item.n}">
@@ -208,7 +209,7 @@ function exportarFicha() {
   const rotuloDeConferencia = (resposta) => (resposta.conferido === true ? 'Conferido' : resposta.conferido === false ? 'NÃO CONFERIDO' : 'Sem transcrição');
   const { diagnostico, caso } = estado.pacote;
   const linhas = [
-    ['Caso', caso.titulo], ['Plataforma', diagnostico.plataforma], ['Link original', diagnostico.documento_url],
+    ['Caso', caso.titulo], ['Data do fato', caso.data_fato], ['Plataforma', diagnostico.plataforma], ['Link original', diagnostico.documento_url],
     ['Link arquivado', diagnostico.link_arquivado], ['Data de acesso', diagnostico.data_acesso], [],
     ['Eixo', 'Pergunta', 'Dimensão', 'Nota', 'Trecho literal', 'Conferência', 'Origem', 'Parâmetro legal', 'Em linguagem simples', 'Por que esta nota']
   ].concat(DATA.dims.map((item) => {

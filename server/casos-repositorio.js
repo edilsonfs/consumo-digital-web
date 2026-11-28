@@ -42,6 +42,7 @@ function formatarCaso(linha) {
     titulo: linha.titulo,
     tipo: linha.tipo,
     descricao_curta: linha.descricao_curta,
+    data_fato: linha.data_fato,
     provas: lerLista(linha.provas),
     checklist_publicidade: lerLista(linha.checklist_publicidade),
     anuncio_texto: linha.anuncio_texto,

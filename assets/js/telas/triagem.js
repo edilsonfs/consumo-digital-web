@@ -6,7 +6,7 @@ import { proximoPasso, trilha } from '../fluxo.js';
 import { gravarCaso, gravarDiagnostico } from '../gravar.js';
 import { html, atributo } from '../html.js';
 import { agendarSalvamento, salvarAgora } from '../salvar.js';
-import { avisoLegal, cabecalho, caixa, campo, confirmar, emblema, nota, segmento } from '../ui.js';
+import { avisoLegal, cabecalho, caixa, campo, confirmar, emblema, formatarData, nota, segmento } from '../ui.js';
 
 const DATA = window.DATA;
 const ehLink = (valor) => /^https?:\/\/\S+\.\S+/i.test(valor.trim());
@@ -43,6 +43,11 @@ function formularioDeCaso(primeiro) {
         <textarea id="novo-descricao" name="descricao_curta" rows="2" maxlength="500"></textarea>
         <span class="dica">Não inclua dados pessoais de ninguém.</span>
       </div>
+      <div class="campo">
+        <label for="novo-data-fato">Data do fato (opcional)</label>
+        <input id="novo-data-fato" name="data_fato" type="date">
+        <span class="dica">Quando o problema aconteceu. O regime aplicável pode mudar conforme a data.</span>
+      </div>
       <div class="lista">
         <label class="item"><input type="checkbox" name="exemplo"><span><strong>Começar com o exemplo fictício.</strong> Preenche a análise com a “Plataforma Exemplo”, para ver como a tela funciona.</span></label>
       </div>
@@ -53,12 +58,25 @@ function formularioDeCaso(primeiro) {
     </form>`;
 }
 
+/** Lembra a pergunta pela data do fato e diz de que lado do marco do Tema 987 ele está. */
+function regiaoDaDataDoFato() {
+  const caso = casoAtual();
+  const marco = DATA.marcoTema987;
+  if (!marco.tipos.includes(caso.tipo)) { return caso.data_fato ? html`<p class="apoio">Fato em ${formatarData(caso.data_fato)}.</p>` : ''; }
+  if (!caso.data_fato) {
+    return html`<p class="aviso" role="note"><strong>Informe a data do fato.</strong> A tese do Tema 987 produz efeitos a partir de ${formatarData(marco.data)}; antes disso, o regime pode ser outro.</p>`;
+  }
+  const alcancado = caso.data_fato >= marco.data;
+  return html`<p class="aviso ${alcancado ? 'info' : ''}" role="note"><strong>Fato em ${formatarData(caso.data_fato)}, ${alcancado ? 'a partir de' : 'antes de'} ${formatarData(marco.data)}.</strong> ${alcancado ? 'A tese do Tema 987 alcança o caso.' : 'A tese do Tema 987 só produz efeitos a partir dessa data: verifique o regime aplicável à época do fato.'} Confira o marco na fonte oficial.</p>`;
+}
+
 function regime(caso) {
   const tipo = DATA.tipos.find((item) => item.id === caso.tipo) || DATA.tipos[0];
   return html`
     <section class="cartao realce">
       <div class="cartao-topo"><h2>${tipo.title}</h2>${emblema(tipo.status)}</div>
       <p>${tipo.text}</p>
+      <div data-regiao="data-fato">${regiaoDaDataDoFato()}</div>
       ${tipo.rota ? html`<div><a class="botao" href="#/${tipo.rota}">Abrir a tela do tema</a></div>` : ''}
     </section>`;
 }
@@ -191,6 +209,7 @@ function render() {
           </div>
           ${campo('caso-titulo', 'Nome do caso', caso.titulo, 'tri-titulo', { maximo: 120 })}
           ${campo('caso-descricao', 'Descrição curta', caso.descricao_curta, 'tri-descricao', { linhas: 2, maximo: 500, dica: 'Não inclua dados pessoais de ninguém.' })}
+          <div class="campos-2">${campo('caso-data-fato', 'Data do fato', caso.data_fato, 'tri-data-fato', { tipo: 'date', dica: 'Quando o problema aconteceu. O regime aplicável pode mudar conforme a data.' })}</div>
           <div class="pilha junta">
             <span class="campo-rotulo" id="tipo-rotulo">Tipo de problema</span>
             <div class="segmentos" role="group" aria-labelledby="tipo-rotulo">
@@ -217,7 +236,7 @@ const sincronizarLista = () => {
 export const tela = {
   titulo: 'Triagem do caso',
   render,
-  regioes: (nome) => (nome === 'arquivo' ? regiaoDoArquivo() : nome === 'acao' ? regiaoDaAcao() : null),
+  regioes: (nome) => (nome === 'arquivo' ? regiaoDoArquivo() : nome === 'acao' ? regiaoDaAcao() : nome === 'data-fato' ? regiaoDaDataDoFato() : null),
   acoes: {
     'tri-novo': () => { estado.visao.novoCaso = { aberto: true, falha: '' }; },
     'tri-cancelar': () => { estado.visao.novoCaso = { aberto: false, falha: '' }; },
@@ -244,6 +263,7 @@ export const tela = {
   },
   campos: {
     'tri-titulo': (valor) => { alterarPacote('caso', { titulo: valor }); sincronizarLista(); agendarSalvamento('caso', gravarCaso); },
+    'tri-data-fato': (valor) => { alterarPacote('caso', { data_fato: valor }); agendarSalvamento('caso', gravarCaso); },
     'tri-descricao': (valor) => { alterarPacote('caso', { descricao_curta: valor }); agendarSalvamento('caso', gravarCaso); },
     'tri-doc': (valor, elemento) => { alterarPacote('diagnostico', { [elemento.dataset.i]: valor }); agendarSalvamento('diagnostico', gravarDiagnostico); }
   },
@@ -252,7 +272,7 @@ export const tela = {
       const titulo = String(dados.get('titulo') || '').trim();
       if (!titulo) { estado.visao.novoCaso = { ...estado.visao.novoCaso, falha: 'Dê um nome ao caso.' }; return; }
       try {
-        await criarCaso({ titulo, tipo: dados.get('tipo'), descricao_curta: String(dados.get('descricao_curta') || ''), exemplo: dados.get('exemplo') === 'on' });
+        await criarCaso({ titulo, tipo: dados.get('tipo'), descricao_curta: String(dados.get('descricao_curta') || ''), data_fato: String(dados.get('data_fato') || ''), exemplo: dados.get('exemplo') === 'on' });
         estado.visao.novoCaso = { aberto: false, falha: '' };
       } catch (erro) {
         estado.visao.novoCaso = { ...estado.visao.novoCaso, falha: erro.message };

@@ -28,7 +28,13 @@ const identificador = z.coerce.number().int().positive();
 const nota = z.number().int().min(0).max(3).nullable();
 const email = z.string().trim().toLowerCase().max(LIMITES.nome).pipe(z.email('Informe um e-mail válido.'));
 const senhaNova = z.string().min(SENHA_MINIMA, `A senha precisa ter pelo menos ${SENHA_MINIMA} caracteres.`).max(LIMITES.senhaMaxima);
-const dataIso = z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/, 'Use uma data válida.');
+/** Vazio ou data real no formato AAAA-MM-DD (30 de fevereiro não passa). */
+function ehDataReal(valor) {
+  if (!valor) { return true; }
+  const data = new Date(`${valor}T00:00:00Z`);
+  return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === valor;
+}
+const dataIso = z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/, 'Use uma data válida.').refine(ehDataReal, 'Use uma data válida.');
 
 /** Só aceita vazio ou endereço http(s): o valor vira link na interface. */
 const urlOpcional = texto(LIMITES.textoCurto).refine((valor) => {
@@ -64,12 +70,14 @@ const esquemas = {
     titulo: textoObrigatorio(LIMITES.nome),
     tipo: z.enum(TIPOS_DE_CASO),
     descricao_curta: texto(LIMITES.textoCurto).default(''),
+    data_fato: dataIso.default(''),
     exemplo: z.boolean().default(false)
   }),
   casoEdicao: z.strictObject({
     titulo: textoObrigatorio(LIMITES.nome),
     tipo: z.enum(TIPOS_DE_CASO),
     descricao_curta: texto(LIMITES.textoCurto),
+    data_fato: dataIso,
     provas: marcados(DATA.provas.length),
     checklist_publicidade: marcados(DATA.checkPub.length),
     anuncio_texto: z.string().max(LIMITES.anuncio, 'O texto do anúncio é grande demais.'),
@@ -107,7 +115,8 @@ const esquemas = {
     texto: z.string().max(LIMITES.parecer),
     validado_humano: z.boolean(),
     declaracao_ia: z.boolean(),
-    notas: z.array(z.number().int().min(0).max(10)).length(DATA.rubrica.length)
+    notas: z.array(z.number().int().min(0).max(10)).length(DATA.rubrica.length),
+    minuta_de_ia: z.literal(true)
   }).partial(),
 
   comparacao: z.strictObject({

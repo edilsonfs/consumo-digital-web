@@ -8,7 +8,7 @@ const { invalido, naoEncontrado, proibido } = require('../erros');
 const { esquemas, validar, lerId } = require('../validacao');
 
 const CAMPOS_DO_DIAGNOSTICO = ['plataforma', 'documento_url', 'link_arquivado', 'data_acesso', 'texto_fonte', 'ferramenta_ia', 'versao_modelo', 'data_criacao', 'prompt_usado'];
-const CAMPOS_DO_CASO = ['titulo', 'tipo', 'descricao_curta', 'anuncio_texto'];
+const CAMPOS_DO_CASO = ['titulo', 'tipo', 'descricao_curta', 'data_fato', 'anuncio_texto'];
 const LISTAS_DO_CASO = ['provas', 'checklist_publicidade'];
 
 /** Monta "campo = ?, campo = ?" só com os campos permitidos que vieram na requisição. */
@@ -35,8 +35,8 @@ function rotasDeCasos({ db }) {
     const dados = validar(esquemas.casoNovo, req.body);
     const grupo = carregarGrupo(db, req.usuario, dados.grupo_id);
     const casoId = emTransacao(db, () => {
-      const { lastInsertRowid } = db.prepare('INSERT INTO casos (grupo_id, titulo, tipo, descricao_curta) VALUES (?, ?, ?, ?)')
-        .run(grupo.id, dados.titulo, dados.tipo, dados.descricao_curta);
+      const { lastInsertRowid } = db.prepare('INSERT INTO casos (grupo_id, titulo, tipo, descricao_curta, data_fato) VALUES (?, ?, ?, ?, ?)')
+        .run(grupo.id, dados.titulo, dados.tipo, dados.descricao_curta, dados.data_fato);
       repositorio.garantirRegistros(db, lastInsertRowid);
       if (dados.exemplo) { repositorio.preencherComExemplo(db, lastInsertRowid); }
       return lastInsertRowid;
@@ -112,6 +112,8 @@ function rotasDeCasos({ db }) {
     if ((mudouValidacao || mudouDeclaracao) && !ehIntegranteDoGrupo(req.usuario, caso.grupo_id)) {
       throw proibido('Só integrantes do grupo marcam a validação humana e a declaração de uso de IA.');
     }
+    /* Texto redigido pela IA nunca fica validado: se a minuta toma o lugar do texto, a validação humana volta a ficar em branco. */
+    const zeraValidacao = dados.minuta_de_ia === true && dados.texto !== undefined;
     if (dados.formato === undefined && dados.texto === undefined && dados.notas === undefined && !mudouValidacao && !mudouDeclaracao) {
       throw invalido('Nada para salvar.');
     }
@@ -127,6 +129,9 @@ function rotasDeCasos({ db }) {
       if (mudouDeclaracao) {
         db.prepare(`UPDATE pareceres SET declaracao_ia = ?, declarado_por = ?, declarado_em = CASE WHEN ? THEN datetime('now') END WHERE caso_id = ?`)
           .run(Number(dados.declaracao_ia), dados.declaracao_ia ? req.usuario.id : null, Number(dados.declaracao_ia), caso.id);
+      }
+      if (zeraValidacao) {
+        db.prepare('UPDATE pareceres SET validado_humano = 0, validado_por = NULL, validado_em = NULL WHERE caso_id = ?').run(caso.id);
       }
       repositorio.marcarCasoAtualizado(db, caso.id);
     });

@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { estado, alterarPacote, ehIntegrante, indiceEmTela } from '../estado.js';
 import { baixarTexto, dataDeHoje } from '../exportar.js';
 import { proximoPasso, trilha } from '../fluxo.js';
-import { gravarParecer } from '../gravar.js';
+import { gravarMinutaDeIa, gravarParecer } from '../gravar.js';
 import { html, atributo } from '../html.js';
 import { pedirRedesenho } from '../painel.js';
 import { agendarSalvamento, descarregarAgendados, salvarAgora } from '../salvar.js';
@@ -181,7 +181,7 @@ async function redigirParecer() {
   if (parecer().texto.trim()) {
     const confirmado = await confirmar({
       titulo: 'Substituir o texto do parecer?',
-      texto: 'O parecer já tem texto. A nova redação vai tomar o lugar de tudo o que está escrito.',
+      texto: `O parecer já tem texto. A nova redação vai tomar o lugar de tudo o que está escrito.${parecer().validado_humano ? ' A validação humana será desmarcada, porque o texto validado deixa de existir.' : ''}`,
       rotuloConfirmar: 'Substituir pela nova redação'
     });
     if (!confirmado) { return; }
@@ -203,7 +203,7 @@ async function redigirParecer() {
     alterarPacote('parecer', { texto: textos.join('\n\n') });
     estado.visao.parecer = { redigindo: null, falha: '', concluida: true };
     pedirRedesenho();
-    await salvarAgora('parecer-texto', gravarParecer(['texto']));
+    await salvarAgora('parecer-texto', gravarMinutaDeIa);
   } catch (erro) {
     estado.visao.parecer = { redigindo: null, falha: `${erro.message} O texto anterior do parecer foi mantido.`, concluida: false };
   }

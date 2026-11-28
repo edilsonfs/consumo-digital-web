@@ -138,6 +138,9 @@ const MIGRACOES = [
   `
   ALTER TABLE casos ADD COLUMN anuncio_texto TEXT NOT NULL DEFAULT '';
   ALTER TABLE casos ADD COLUMN anuncio_analise TEXT NOT NULL DEFAULT '[]';
+  `,
+  `
+  ALTER TABLE casos ADD COLUMN data_fato TEXT NOT NULL DEFAULT '';
   `
 ];
 

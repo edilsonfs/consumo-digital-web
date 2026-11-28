@@ -69,39 +69,43 @@
     return { media: somaPesos ? somaNotas / somaPesos : 0, maiorLacuna: maiorLacuna };
   }
 
-  /** Normaliza texto para comparação: caixa, aspas, hifens, espaços e hifenização de fim de linha. */
-  function normalizarTexto(texto) {
+  /**
+   * Reduz o texto à sequência de palavras, para comparar: minúsculas, só letras e números,
+   * um espaço entre as palavras. Pontuação, aspas, hifens, quebras de linha e caracteres
+   * invisíveis (comuns em páginas da web, junto a links) não entram na comparação.
+   */
+  function reduzirAPalavras(texto) {
     return String(texto == null ? '' : texto)
       .normalize('NFKC')
-      .replace(/­/g, '')
-      .replace(/[‘’‚‛′]/g, "'")
-      .replace(/[“”„‟″«»]/g, '"')
-      .replace(/[‐-―]/g, '-')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .toLowerCase();
+      .toLowerCase()
+      .replace(/\p{Cf}/gu, '')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim();
   }
 
   function separarSegmentos(trecho) {
     return String(trecho)
-      .split(/\[\s*(?:\.\.\.|…)\s*\]|\(\s*(?:\.\.\.|…)\s*\)/)
-      .map(function (segmento) { return normalizarTexto(segmento).replace(/^["']+|["'.,;:]+$/g, '').replace(/^["']+|["']+$/g, '').trim(); })
+      .split(/\[\s*(?:\.\.\.|\u2026)\s*\]|\(\s*(?:\.\.\.|\u2026)\s*\)/)
+      .map(reduzirAPalavras)
       .filter(function (segmento) { return segmento.length >= TAMANHO_MINIMO_SEGMENTO; });
   }
 
   /**
    * Confere, por código, se o trecho literal está no texto-fonte.
    * true = conferido; false = NÃO CONFERIDO; null = nada a conferir (omisso ou descritivo).
+   * A comparação é palavra por palavra, na mesma ordem: trocar, acrescentar ou tirar uma
+   * palavra faz o trecho deixar de conferir; diferença só de pontuação ou de espaços, não.
    * Trechos com supressão "[...]" são conferidos segmento a segmento.
    */
   function conferirTrecho(trecho, textoFonte) {
     var bruto = String(trecho == null ? '' : trecho).trim();
-    if (!bruto || /^["'“]?omisso["'”.]*$/i.test(bruto) || /^\[.*\]$/.test(bruto)) { return null; }
+    if (!bruto || reduzirAPalavras(bruto) === 'omisso' || /^\[.*\]$/.test(bruto)) { return null; }
     var segmentos = separarSegmentos(bruto);
     if (!segmentos.length) { return null; }
-    var fonte = normalizarTexto(textoFonte);
-    if (!fonte) { return false; }
-    return segmentos.every(function (segmento) { return fonte.indexOf(segmento) !== -1; });
+    var palavrasDaFonte = reduzirAPalavras(textoFonte);
+    if (!palavrasDaFonte) { return false; }
+    var fonte = ' ' + palavrasDaFonte + ' ';
+    return segmentos.every(function (segmento) { return fonte.indexOf(' ' + segmento + ' ') !== -1; });
   }
 
   var CHAVE_HEXADECIMAL = /^(0x)?[0-9a-f]{64}$/i;
@@ -144,7 +148,7 @@
     notaValida: notaValida,
     calcularIndice: calcularIndice,
     mediaPonderada: mediaPonderada,
-    normalizarTexto: normalizarTexto,
+    reduzirAPalavras: reduzirAPalavras,
     conferirTrecho: conferirTrecho,
     detectarSegredoDeCarteira: detectarSegredoDeCarteira,
     celulaCsvSegura: celulaCsvSegura

@@ -32,7 +32,7 @@ Veredito pelo critério do ECC: **bloqueado para receber persistência** até re
 
 | # | Sev. | Achado | Onde | Situação na v0.3 |
 |---|---|---|---|---|
-| Q1 | ALTO | Nenhum teste automatizado, lint ou integração contínua. As regras de domínio (índice, média ponderada, conferência) não tinham verificação. | projeto inteiro | Resolvido. 121 testes (`node:test`), 98% de linhas cobertas no servidor e no domínio, ESLint. Modelo de GitHub Actions em `docs/ci-github-actions.yml`, ainda não ativado. |
+| Q1 | ALTO | Nenhum teste automatizado, lint ou integração contínua. As regras de domínio (índice, média ponderada, conferência) não tinham verificação. | projeto inteiro | Resolvido. 134 testes (`node:test`), 98% de linhas cobertas no servidor e no domínio, ESLint. Modelo de GitHub Actions em `docs/ci-github-actions.yml`, ainda não ativado. |
 | Q2 | MÉDIO | Arquivo único com 30 linhas acima de 300 caracteres (a maior com 1.000); cada tela é uma expressão só. Difícil de ler, revisar e comparar em diff. | `assets/app.js` | Resolvido. Um módulo por tela, nenhum arquivo acima de 300 linhas. |
 | Q3 | MÉDIO | Nomes de uma letra para as estruturas centrais (`S`, `D`, `V`, `ACT`, `EXP`). | `assets/app.js:3-16, 230-249` | Resolvido. Nomes descritivos em português. |
 | Q4 | MÉDIO | Estado global alterado no lugar (`S.x = ...`, `toggle`). | `assets/app.js:228-248` | Melhorado. Dados do grupo são trocados por cópias (`alterarPacote`, `alterarResposta`); só o estado de visualização é alterado no lugar. |
@@ -62,7 +62,7 @@ Contraste medido com a fórmula de luminância relativa da WCAG sobre os valores
 | Verificação | Resultado |
 |---|---|
 | `npm run lint` (ESLint) | sem erros nem avisos |
-| `npm test` | 121 testes, 0 falhas; cobertura de linhas 98,4%, de ramos 87,0% |
+| `npm test` | 134 testes, 0 falhas; cobertura de linhas 98,4%, de ramos 87,2% |
 | Parecer completo | exemplo fictício → objeto e metodologia montados por código, três seções redigidas pelo DeepSeek em cerca de 20 s, 4,3 a 4,7 páginas, trecho não conferido ressalvado, texto mantido após recarregar |
 | Checklist de publicidade | anúncio fictício → 6 pontos respondidos pelo DeepSeek (3 não atendem, 1 atende, 2 fatos), trechos conferidos no texto do anúncio, correção pelo grupo mantida após recarregar |
 | Fluxo da triagem | link real de termos → cópia arquivada pela Wayback Machine → 14 perguntas respondidas pelo DeepSeek, todos os trechos conferidos → trilha leva ao parecer |

@@ -12,6 +12,27 @@ Os exemplos que acompanham o sistema são fictícios e identificados como tais. 
 
 Triagem do caso · Diagnóstico da Opacidade (com módulo de IA generativa) · Comparação de provedores (Anexo I) · Parecer e apêndice · Agente de IA · Publicidade · Dados · Ativos digitais (Anexo II) · Skill v0.2 e entregas · Contas e grupos (professor e administrador).
 
+## Para quem é
+
+Grupos de alunos da disciplina que precisam auditar os termos de uso de uma plataforma e entregar um parecer, e o professor que acompanha os grupos. Não é um serviço de orientação jurídica ao público: o resultado informa, e não substitui advogado, Defensoria ou Procon.
+
+## Passo a passo de uso
+
+1. **Triagem.** Abra um caso, escolha o tipo de problema e informe a data do fato. A tela mostra o regime jurídico provável e as provas a guardar.
+2. **Termos de uso.** Informe o link original e busque a cópia arquivada na Wayback Machine, ou cole o texto.
+3. **Análise de opacidade.** Peça a análise à IA ou responda as perguntas à mão. Cada resposta tem trecho literal, resumo e nota de 0 a 3.
+4. **Conferência.** No diagnóstico, revise cada nota e confira no documento original os trechos marcados como NÃO CONFERIDO.
+5. **Parecer.** Escolha o formato, redija o texto (ou parta da minuta) e complete o apêndice técnico. Só integrante do grupo marca a validação humana e a declaração de uso de IA.
+6. **Exportações.** Ficha do diagnóstico, Anexo I, Anexo II e apêndice técnico saem em CSV ou TXT.
+
+O exemplo fictício ("Plataforma Exemplo"), oferecido ao abrir um caso, mostra todas as telas preenchidas.
+
+## Uso de IA
+
+- **No aplicativo.** A IA (DeepSeek) sugere trecho, resumo e nota para cada pergunta, verifica o checklist de publicidade e redige uma minuta do parecer. O texto dos termos, o texto do anúncio e as respostas do diagnóstico são enviados ao serviço de IA. A conferência dos trechos é feita por código, não pela IA. A nota sugerida pode variar de uma execução para outra (ver `docs/TESTES-EM-TERMOS-REAIS.md`): ela é ponto de partida, e a nota e a conclusão são do grupo.
+- **No desenvolvimento.** O código desta versão foi escrito com apoio de IA (Claude Code), como registram os commits.
+- **Pendente.** A declaração de uso responsável de IA do trabalho e a licença do projeto são decisões do grupo e ainda não constam aqui.
+
 ## Rodar localmente
 
 Requer Node.js 22.13 ou mais novo (testado no 24).
@@ -49,7 +70,7 @@ Nenhum segredo vai para o repositório: `.env` está no `.gitignore`.
 
 ```bash
 npm run lint       # ESLint
-npm test           # 121 testes com cobertura (node:test)
+npm test           # 134 testes com cobertura (node:test)
 npm run verificar  # os dois
 ```
 
@@ -103,6 +124,8 @@ docs/                arquitetura, decisões, auditoria e tarefas
 
 ## Documentação
 
+- `docs/RESPOSTA-AO-PARECER.md`: o parecer de 27/11/2026 sobre a skill, conferido item por item contra o aplicativo.
+- `docs/TESTES-EM-TERMOS-REAIS.md`: o protocolo rodado em dois Termos de Serviço reais, com resultados e falhas.
 - `docs/AUDITORIA.md`: verificação da v0.2 (boas práticas do ECC e revisão de interface) e o que mudou.
 - `docs/DECISOES.md`: escolhas de implementação e seus custos.
 - `docs/ARQUITETURA.md`: modelo de dados, API e regras de domínio.

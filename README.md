@@ -49,7 +49,7 @@ Nenhum segredo vai para o repositório: `.env` está no `.gitignore`.
 
 ```bash
 npm run lint       # ESLint
-npm test           # 110 testes com cobertura (node:test)
+npm test           # 119 testes com cobertura (node:test)
 npm run verificar  # os dois
 ```
 
@@ -58,6 +58,15 @@ npm run verificar  # os dois
 O site em produção (https://consumo.lexcode.tech) é publicado a partir da branch `main` de `edilsonfs/consumo-digital-web`. Cada `git push` nessa branch avisa o servidor por um webhook, que baixa o código, reconstrói a imagem e troca a versão no ar em cerca de um minuto. Push em outras branches não publica.
 
 Não há revisão nem integração contínua no caminho: o que entra na `main` vai direto ao ar. Antes de subir, rode `npm run verificar` (lint e testes) e só envie se passar. As senhas e a chave da IA ficam nas variáveis do servidor, fora do repositório; o banco fica em um volume e sobrevive a cada publicação.
+
+## Site no Netlify
+
+Há uma segunda entrada para a mesma aplicação em https://consumo-digital-le9v.netlify.app. O Netlify publica só as telas (`index.html` e `assets`, montados por `scripts/montar-site.js`) e encaminha tudo o que começa com `/api` para o servidor da VPS, conforme o `netlify.toml`. Usuários, casos e senhas são os mesmos nos dois endereços, porque o banco é um só.
+
+- O site do Netlify depende de a VPS estar no ar: sem ela, as telas abrem mas mostram "Servidor não encontrado".
+- Cada chamada encaminhada vai assinada pelo Netlify. O servidor confere a assinatura (variável `NETLIFY_PROXY_SEGREDO`, igual à `ASSINATURA_DO_PROXY` do site no Netlify; `NETLIFY_SITE_ID` restringe ao site certo) e só então aceita o IP do visitante informado pelo Netlify para os limites de requisições. Sem isso, todos os visitantes do Netlify dividiriam um único limite de tentativas de login.
+- O proxy do Netlify espera no máximo 26 segundos por resposta. As chamadas à IA levam em geral de 3 a 15 segundos; uma busca lenta na Wayback Machine pode estourar esse tempo e, nesse caso, basta tentar de novo.
+- A publicação no Netlify é manual (não acompanha o `git push`).
 
 ## Publicar
 

@@ -4,7 +4,7 @@ const path = require('node:path');
 const express = require('express');
 const auth = require('./auth');
 const { ErroHttp } = require('./erros');
-const { cabecalhosDeSeguranca, limitarRequisicoes } = require('./seguranca');
+const { cabecalhosDeSeguranca, identificarCliente, limitarRequisicoes } = require('./seguranca');
 const { rotasDeAutenticacao } = require('./rotas/autenticacao');
 const { rotasDeAdministracao } = require('./rotas/administracao');
 const { rotasDeArquivo } = require('./rotas/arquivo');
@@ -46,7 +46,8 @@ function criarApp({ db, config, fetchImpl = globalThis.fetch }) {
 
   const api = express.Router();
   api.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
-  api.use(limitarRequisicoes({ janelaMs: JANELA_GERAL_MS, max: REQUISICOES_POR_JANELA, chave: (req) => req.ip }));
+  api.use(identificarCliente(config.netlify));
+  api.use(limitarRequisicoes({ janelaMs: JANELA_GERAL_MS, max: REQUISICOES_POR_JANELA, chave: (req) => req.ipDoCliente }));
   api.use(express.json({ limit: TAMANHO_MAXIMO_DO_CORPO }));
   api.use(auth.carregarSessao(db));
   api.use(auth.protegerContraCsrf);

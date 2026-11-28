@@ -44,8 +44,8 @@ function criarCliente(urlBase) {
  * Sobe a aplicação com banco em memória e dois grupos, cada um com um aluno, além de
  * professor e administrador. Todas as contas já estão com a senha definitiva.
  */
-async function criarAmbiente({ fetchImpl, chaveIa = '' } = {}) {
-  const config = lerConfig({ COOKIE_SECURE: 'false', DEEPSEEK_API_KEY: chaveIa });
+async function criarAmbiente({ fetchImpl, chaveIa = '', ambiente = {} } = {}) {
+  const config = lerConfig({ COOKIE_SECURE: 'false', DEEPSEEK_API_KEY: chaveIa, ...ambiente });
   const db = abrirBanco(':memory:');
   const hash = await gerarHashDaSenha(SENHA);
   const inserirGrupo = db.prepare('INSERT INTO grupos (nome) VALUES (?)');

@@ -15,8 +15,8 @@ const regras = {
 };
 
 module.exports = [
-  { ignores: ['node_modules/', 'data/'] },
-  { files: ['server/**/*.js', 'test/**/*.js', 'eslint.config.js'], languageOptions: { sourceType: 'commonjs', globals: globals.node }, rules: regras },
+  { ignores: ['node_modules/', 'data/', 'dist/', '.netlify/'] },
+  { files: ['server/**/*.js', 'test/**/*.js', 'scripts/**/*.js', 'eslint.config.js'], languageOptions: { sourceType: 'commonjs', globals: globals.node }, rules: regras },
   { files: ['assets/js/**/*.js'], languageOptions: { sourceType: 'module', globals: globals.browser }, rules: { ...regras, 'no-console': 'error' } },
   { files: ['assets/data.js', 'assets/dominio.js'], languageOptions: { sourceType: 'script', globals: { ...globals.browser, module: 'writable' } }, rules: regras }
 ];

@@ -1,5 +1,7 @@
 'use strict';
 
+const crypto = require('node:crypto');
+const net = require('node:net');
 const { ErroHttp } = require('./erros');
 
 const POLITICA_DE_CONTEUDO = [
@@ -59,4 +61,42 @@ function limitarRequisicoes({ janelaMs, max, chave, mensagem }) {
   };
 }
 
-module.exports = { cabecalhosDeSeguranca, limitarRequisicoes, POLITICA_DE_CONTEUDO };
+const decodificar = (parte) => Buffer.from(parte, 'base64url');
+
+/**
+ * Confere a assinatura que o Netlify põe em cada chamada encaminhada (cabeçalho X-Nf-Sign, um
+ * JWT HS256 assinado com o segredo combinado). Devolve o conteúdo do token ou null.
+ */
+function lerAssinaturaDoNetlify(token, { segredo, siteId }, agora = Date.now()) {
+  const partes = String(token || '').split('.');
+  if (!segredo || partes.length !== 3) { return null; }
+  try {
+    const cabecalho = JSON.parse(decodificar(partes[0]));
+    const esperada = crypto.createHmac('sha256', segredo).update(`${partes[0]}.${partes[1]}`).digest();
+    const recebida = decodificar(partes[2]);
+    if (cabecalho.alg !== 'HS256' || recebida.length !== esperada.length || !crypto.timingSafeEqual(recebida, esperada)) { return null; }
+    const conteudo = JSON.parse(decodificar(partes[1]));
+    const vencido = typeof conteudo.exp !== 'number' || conteudo.exp * 1000 < agora;
+    const deOutroSite = Boolean(siteId) && conteudo.netlify_id !== siteId;
+    return conteudo.iss === 'netlify' && !vencido && !deOutroSite ? conteudo : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Define `req.ipDoCliente`, usado pelos limites de requisições. Chamadas que chegam pelo proxy
+ * do Netlify vêm todas dos endereços do Netlify; quando a assinatura confere, vale o IP do
+ * visitante informado por ele (X-Nf-Client-Connection-Ip). Sem assinatura válida esse cabeçalho
+ * é ignorado, porque qualquer um poderia inventá-lo para escapar do limite.
+ */
+function identificarCliente(netlify) {
+  return (req, _res, next) => {
+    const informado = String(req.get('X-Nf-Client-Connection-Ip') || '').trim();
+    const assinado = net.isIP(informado) && lerAssinaturaDoNetlify(req.get('X-Nf-Sign'), netlify);
+    req.ipDoCliente = assinado ? informado : req.ip;
+    next();
+  };
+}
+
+module.exports = { cabecalhosDeSeguranca, limitarRequisicoes, identificarCliente, lerAssinaturaDoNetlify, POLITICA_DE_CONTEUDO };

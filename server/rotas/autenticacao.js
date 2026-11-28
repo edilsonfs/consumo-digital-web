@@ -25,7 +25,7 @@ function rotasDeAutenticacao({ db, config }) {
   const limiteDeLogin = limitarRequisicoes({
     janelaMs: JANELA_LOGIN_MS,
     max: TENTATIVAS_LOGIN,
-    chave: (req) => req.ip,
+    chave: (req) => req.ipDoCliente,
     mensagem: 'Muitas tentativas de entrada. Aguarde alguns minutos e tente de novo.'
   });
 

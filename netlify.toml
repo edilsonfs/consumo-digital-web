@@ -1,0 +1,35 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# O Netlify publica só as telas (index.html e assets) e encaminha /api para o servidor da
+# aplicação, que continua na VPS com o banco de dados. Para o navegador é tudo a mesma origem:
+# o cookie de sessão e o token CSRF funcionam sem mudança no código das telas.
+
+[build]
+  command = "node scripts/montar-site.js"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Proxy da API. Cada chamada vai assinada (cabeçalho X-Nf-Sign) com o segredo da variável
+# ASSINATURA_DO_PROXY do site; o servidor confere a assinatura antes de aceitar o IP do
+# visitante informado pelo Netlify. O limite do proxy é de 26 segundos por resposta.
+[[redirects]]
+  from = "/api/*"
+  to = "https://consumo.lexcode.tech/api/:splat"
+  status = 200
+  force = true
+  signed = "ASSINATURA_DO_PROXY"
+
+# Mesmos cabeçalhos de segurança que o servidor aplica (server/seguranca.js). Valem para os
+# arquivos servidos pelo Netlify; as respostas da API trazem os do próprio servidor.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"

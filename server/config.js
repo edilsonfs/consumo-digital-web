@@ -39,6 +39,11 @@ function lerConfig(env = process.env) {
       modelo: (env.DEEPSEEK_MODEL || 'deepseek-chat').trim(),
       urlBase: (env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').trim().replace(/\/+$/, ''),
       ferramenta: 'DeepSeek'
+    }),
+    /* Proxy do Netlify à frente da API: segredo que assina as chamadas e, opcionalmente, o site aceito. */
+    netlify: Object.freeze({
+      segredo: (env.NETLIFY_PROXY_SEGREDO || '').trim(),
+      siteId: (env.NETLIFY_SITE_ID || '').trim()
     })
   });
 }

@@ -26,12 +26,15 @@
 
   /**
    * Índice de opacidade: soma das notas das dimensões base dividida pelo máximo (10 x 3 = 30).
-   * As dimensões do módulo de IA generativa formam um subíndice à parte (0 a 12).
+   * As dimensões do módulo de IA generativa formam um subíndice à parte (0 a 12), e as
+   * perguntas complementares (deveres do Tema 987) formam outro. Nenhum dos dois entra no índice.
    * `notas` é um mapa { numeroDaDimensao: nota }.
    */
   function calcularIndice(dimensoes, notas) {
-    var base = dimensoes.filter(function (d) { return !d.modulo; });
+    var base = dimensoes.filter(function (d) { return !d.modulo && !d.complementar; });
     var modulo = dimensoes.filter(function (d) { return d.modulo; });
+    var complementares = dimensoes.filter(function (d) { return d.complementar; });
+    var totalComplementar = somarNotas(complementares, notas);
     var totalBase = somarNotas(base, notas);
     var totalModulo = somarNotas(modulo, notas);
     var maximoBase = base.length * NOTA_MAXIMA;
@@ -45,7 +48,11 @@
       sub: totalModulo.soma,
       subMaximo: modulo.length * NOTA_MAXIMA,
       respondidasSub: totalModulo.respondidas,
-      totalSub: modulo.length
+      totalSub: modulo.length,
+      complementar: totalComplementar.soma,
+      complementarMaximo: complementares.length * NOTA_MAXIMA,
+      respondidasComplementar: totalComplementar.respondidas,
+      totalComplementar: complementares.length
     };
   }
 

@@ -248,7 +248,9 @@ test('caso, diagnóstico e conferência', async (t) => {
 
     assert.equal(indice.percentual, 70);
     assert.equal(indice.sub, 7);
-    assert.equal(respostas.length, 14);
+    assert.equal(respostas.length, 16);
+    /* As duas perguntas complementares (deveres do Tema 987) têm subíndice próprio e não mudam o índice. */
+    assert.deepEqual([indice.complementar, indice.complementarMaximo, indice.totalBase], [5, 6, 10]);
     assert.deepEqual(respostas.filter((r) => r.conferido === false).map((r) => r.dimensao), [9]);
     assert.equal(respostas.find((r) => r.dimensao === 10).conferido, null);
     assert.ok(caso.id);

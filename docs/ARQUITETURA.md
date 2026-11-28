@@ -22,6 +22,8 @@ Rotas de tela: `triagem`, `diagnostico`, `comparacao`, `parecer`, `agente`, `pub
 ## 2. Regras de domínio que o código já embute
 
 - **Índice de opacidade:** soma das notas (0 a 3) das 10 dimensões base (eixos A a D) dividida por 30. As 4 dimensões do eixo E (IA generativa, P5.1 a P5.4) formam um subíndice de 0 a 12 e **não entram** no índice, para manter a comparabilidade com a v0.1.
+- **Perguntas complementares (deveres do Tema 987):** as dimensões 15 e 16 (P4.3 e P4.4, eixo F) recebem nota, mas ficam fora do índice, com subíndice próprio de 0 a 6. Em `assets/data.js` levam `complementar: true`.
+- **Régua de notas:** a redação de cada nota (0 a 3) está só em `DATA.regua` e é usada nas telas, nas instruções da IA, na metodologia do parecer e na skill.
 - **Conferência da transcrição:** cada dimensão tem `ok`: `true` (conferido no texto-fonte), `false` (NÃO CONFERIDO) ou `null` (descritivo). Trecho NÃO CONFERIDO não pode ser usado antes da checagem humana.
 - **Validação humana e declaração de uso de IA** só podem ser marcadas pelo grupo. Nenhum automatismo deve preenchê-las.
 - **Rastreabilidade:** cada cláusula citada leva link original, link arquivado (Wayback Machine) e data de acesso.
@@ -38,7 +40,7 @@ casos(id, grupo_id, titulo, tipo, descricao_curta, provas, checklist_publicidade
       anuncio_texto, anuncio_analise, criado_em, atualizado_em)
 diagnosticos(caso_id, plataforma, documento_url, link_arquivado, data_acesso, texto_fonte,
              ferramenta_ia, versao_modelo, data_criacao, prompt_usado, atualizado_em)
-respostas(caso_id, dimensao[1..14], pergunta_id, nota[0..3], trecho_literal,
+respostas(caso_id, dimensao[1..16], pergunta_id, nota[0..3], trecho_literal,
           conferido[1|0|NULL], resumo, por_que, origem[grupo|ia], atualizado_em)
 consultas_ia(id, caso_id, dimensao, pergunta_id, usuario_id, ferramenta, modelo, prompt, resposta, criado_em)
 pareceres(caso_id, formato, texto, validado_humano, validado_por, validado_em,

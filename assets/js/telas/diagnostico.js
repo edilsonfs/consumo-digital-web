@@ -9,7 +9,8 @@ import { agendarSalvamento, salvarAgora } from '../salvar.js';
 import { avisoLegal, cabecalho, campo, emblema, formatarData, nota, segmento, semCaso } from '../ui.js';
 
 const DATA = window.DATA;
-const SIGNIFICADO_DAS_NOTAS = ['claro e favorável', 'pequenas lacunas', 'vago ou desfavorável', 'omisso ou fortemente desfavorável'];
+const SIGNIFICADO_DAS_NOTAS = DATA.regua;
+const rotuloDoGrupo = (item) => (item.modulo ? ' · módulo de IA generativa' : item.complementar ? ' · fora do índice' : '');
 const MAIS_GRAVES = 3;
 const visao = () => estado.visao.diag;
 const ehLink = (valor) => /^https?:\/\//i.test(valor);
@@ -80,7 +81,7 @@ function linhaDaDimensao(item) {
     <div class="abre ${aberta ? 'aberta' : ''}">
       <button type="button" aria-expanded="${aberta ? 'true' : 'false'}" data-a="dg-abrir" data-i="${item.n}">
         <span class="ordem">${item.n}</span>
-        <span class="titulo">${item.name}<small>Eixo ${item.axis} · ${item.pid}${item.modulo ? ' · módulo de IA generativa' : ''}</small></span>
+        <span class="titulo">${item.name}<small>Eixo ${item.axis} · ${item.pid}${rotuloDoGrupo(item)}</small></span>
         ${resposta.origem === 'ia' && temResposta(item.n) ? emblema('IA', 'ia') : ''}
         ${resposta.conferido === false ? emblema('Não conferido', 'alerta') : ''}
         ${nota(resposta.nota)}
@@ -100,12 +101,13 @@ function regiaoDoIndice() {
       ? html`Soma das ${indice.totalBase} notas da régua base (${indice.base}) dividida por ${indice.baseMaximo}.`
       : html`<strong>Parcial:</strong> ${indice.respondidasBase} de ${indice.totalBase} dimensões da régua base têm nota.`}
       Compara diagnósticos feitos com a mesma régua. Não é uma medida jurídica.</p>
-    <p class="apoio"><strong>Módulo de IA generativa:</strong> ${indice.sub} de ${indice.subMaximo} (${indice.respondidasSub} de ${indice.totalSub} com nota). Fica fora do índice para manter a comparação com a v0.1.</p>`;
+    <p class="apoio"><strong>Módulo de IA generativa:</strong> ${indice.sub} de ${indice.subMaximo} (${indice.respondidasSub} de ${indice.totalSub} com nota). Fica fora do índice para manter a comparação com a v0.1.</p>
+    <p class="apoio"><strong>Deveres do Tema 987:</strong> ${indice.complementar} de ${indice.complementarMaximo} (${indice.respondidasComplementar} de ${indice.totalComplementar} com nota). Perguntas complementares da Rodada 4, também fora do índice.</p>`;
 }
 
 function regiaoDosMaisGraves() {
   const graves = DATA.dims
-    .filter((item) => !item.modulo && respostaDa(item.n).nota !== null)
+    .filter((item) => !item.modulo && !item.complementar && respostaDa(item.n).nota !== null)
     .sort((a, b) => respostaDa(b.n).nota - respostaDa(a.n).nota || a.n - b.n)
     .slice(0, MAIS_GRAVES);
   if (!graves.length) { return html`<p class="apoio">Aparecem aqui as três dimensões com nota mais alta.</p>`; }
@@ -147,7 +149,7 @@ function render() {
   const { diagnostico } = estado.pacote;
   const visiveis = DATA.dims.filter((item) => visao().eixo === 'all' || item.axis === visao().eixo);
   return html`
-    ${cabecalho('Diagnóstico da Opacidade', 'O grupo interroga os termos com as mesmas 12 perguntas, em quatro rodadas, mais quatro do módulo de IA generativa, e confere cada transcrição com o texto-fonte.')}
+    ${cabecalho('Diagnóstico da Opacidade', 'O grupo interroga os termos com as mesmas perguntas, em quatro rodadas: as 12 da régua base, duas complementares sobre os deveres do Tema 987 e quatro do módulo de IA generativa. Cada transcrição é conferida com o texto-fonte.')}
     ${trilha()}
     <div class="colunas">
       <div class="coluna">
@@ -165,7 +167,7 @@ function render() {
           })}
         </section>
         <section class="cartao">
-          <div class="cartao-topo"><h2>Régua de opacidade</h2>${emblema('10 dimensões base e 4 do módulo')}</div>
+          <div class="cartao-topo"><h2>Régua de opacidade</h2>${emblema(`${DATA.dims.filter((item) => !item.modulo && !item.complementar).length} dimensões no índice e ${DATA.dims.filter((item) => item.modulo || item.complementar).length} fora dele`)}</div>
           <div class="segmentos" role="group" aria-label="Filtrar por eixo">
             ${DATA.eixos.map((eixo) => segmento(visao().eixo === eixo.id, eixo.label, 'dg-eixo', eixo.id))}
           </div>
@@ -174,6 +176,7 @@ function render() {
         </section>
         <section class="cartao">
           <div class="pilha junta"><h2>Registro da criação</h2><p class="apoio">Para a oficina de IA generativa: o grupo cria um conteúdo e depois audita os termos da ferramenta usada.</p></div>
+          <ol class="pontos">${DATA.oficinaIa.map((passo) => html`<li>${passo}</li>`)}</ol>
           <div class="campos-2">
             ${campo('dg-ferramenta', 'Ferramenta de IA generativa', diagnostico.ferramenta_ia, 'dg-doc', { indice: 'ferramenta_ia', maximo: 120 })}
             ${campo('dg-versao', 'Versão do modelo', diagnostico.versao_modelo, 'dg-doc', { indice: 'versao_modelo', maximo: 120 })}
@@ -185,6 +188,11 @@ function render() {
       </div>
       <aside class="coluna">
         <section class="cartao realce compacto" data-regiao="indice">${regiaoDoIndice()}</section>
+        <section class="cartao compacto">
+          <h3>Régua de notas</h3>
+          <div class="regua-legenda">${DATA.regua.map((texto, valor) => html`${nota(valor)}<span>${texto}</span>`)}</div>
+          <p class="legenda">Quanto maior a nota, mais opaco ou desfavorável ao consumidor. A redação é a mesma na skill e no aplicativo.</p>
+        </section>
         <section class="cartao compacto"><h3>Três pontos mais graves</h3><div data-regiao="graves">${regiaoDosMaisGraves()}</div></section>
         <section class="cartao compacto">
           <h3>Conferência</h3>

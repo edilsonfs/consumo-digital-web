@@ -3,7 +3,7 @@ import { estado, alterarDadosDoGrupo, alternarMarcado } from '../estado.js';
 import { gravarAnotacoes } from '../gravar.js';
 import { html } from '../html.js';
 import { salvarAgora } from '../salvar.js';
-import { aviso, cabecalho, caixa, emblema } from '../ui.js';
+import { aviso, cabecalho, caixa, emblema, nota } from '../ui.js';
 
 const DATA = window.DATA;
 const MILISSEGUNDOS_POR_DIA = 86400000;
@@ -56,6 +56,11 @@ function render() {
         <section class="cartao realce">
           <h2>Entregas</h2>
           <div class="pilha">${DATA.entregas.map(prazo)}</div>
+        </section>
+        <section class="cartao compacto">
+          <h3>Régua de notas, redação única</h3>
+          <div class="regua-legenda">${DATA.regua.map((texto, valor) => html`${nota(valor)}<span>${texto}</span>`)}</div>
+          <p class="legenda">Use esta mesma redação na skill, para os diagnósticos feitos por ela e pelo aplicativo serem comparáveis.</p>
         </section>
         <section class="cartao compacto">
           <h3>Mensagem de commit sugerida</h3>

@@ -119,7 +119,7 @@ function render() {
         ${cartaoDoAnuncio()}
         <section class="cartao">
           <div class="cartao-topo"><h2>Checklist do anúncio</h2><div data-regiao="resumo">${regiaoDoResumo()}</div></div>
-          <p class="apoio">Quatro pontos de conformidade com o CDC e dois fatos que mudam o regime aplicável. A IA sugere; o grupo confirma ou corrige cada resposta.</p>
+          <p class="apoio">${PONTOS.filter((ponto) => ponto.tipo === 'conformidade').length} pontos de conformidade (CDC e orientação do CONAR) e ${PONTOS.filter((ponto) => ponto.tipo === 'fato').length} fatos que mudam o que precisa ser verificado. A IA sugere; o grupo confirma ou corrige cada resposta.</p>
           <div class="pontos-do-checklist">${PONTOS.map(cartaoDoPonto)}</div>
         </section>
         <section class="cartao">

@@ -12,7 +12,7 @@ const { interpretarResposta, pedirJsonAoModelo } = require('./deepseek');
  */
 const TEMPO_LIMITE_MS = 170000;
 const NOTA_DE_ATENCAO = 2;
-const EIXOS = { A: 'Identidade e posicionamento', B: 'Responsabilidade e riscos', C: 'Poder unilateral e disputas', D: 'Tecnologia e linguagem', E: 'IA generativa (módulo)' };
+const EIXOS = { A: 'Identidade e posicionamento', B: 'Responsabilidade e riscos', C: 'Poder unilateral e disputas', D: 'Tecnologia e linguagem', E: 'IA generativa (módulo)', F: 'Deveres do Tema 987 (perguntas complementares)' };
 
 const SECOES = {
   diagnostico: {
@@ -25,7 +25,7 @@ const SECOES = {
       'Depois escreva uma subseção por eixo com achados (3.1, 3.2...), usando o nome do eixo como título da subseção.',
       'Em cada subseção, dedique no máximo duas frases a cada dimensão: a primeira apresenta o trecho literal entre aspas e a nota; a segunda diz por que a nota foi essa.',
       'Não cite dispositivos legais nesta seção.',
-      'Se houver dimensões do módulo de IA generativa, trate-as em subseção própria e diga que formam subíndice separado.',
+      'Se houver dimensões do módulo de IA generativa, trate-as em subseção própria e diga que formam subíndice separado. Faça o mesmo com as perguntas complementares sobre os deveres do Tema 987, que também ficam fora do índice.',
       'Extensão: de 400 a 550 palavras. Não ultrapasse 600 palavras.'
     ]
   },
@@ -132,8 +132,8 @@ function montarAbertura(pacote, { comIa, ferramenta }) {
     '1. Objeto da análise',
     `Este documento analisa os termos de uso de ${plataforma}, na versão acessada em ${acesso}, disponível em ${diagnostico.documento_url || '[link original]'} e arquivada em ${diagnostico.link_arquivado || '[link arquivado]'}. O exame se limita ao texto desse documento e busca identificar cláusulas que dificultam a compreensão do consumidor ou o colocam em desvantagem, para confrontá-las com o Código de Defesa do Consumidor (Lei 8.078/1990).`,
     '2. Metodologia',
-    `O grupo aplicou o protocolo fixo do Diagnóstico da Opacidade: as mesmas perguntas, na mesma ordem, a qualquer documento analisado. São doze perguntas em quatro rodadas, organizadas em ${indice.totalBase} dimensões e quatro eixos (identidade e posicionamento; responsabilidade e riscos; poder unilateral e disputas; tecnologia e linguagem), mais quatro perguntas do módulo de IA generativa. Para cada dimensão registraram-se a transcrição literal da cláusula, um resumo em linguagem simples e uma nota de 0 a 3, em que 0 indica texto claro e favorável ao consumidor e 3 indica omissão em ponto essencial ou cláusula fortemente desfavorável.`,
-    `O índice de opacidade é a soma das notas das ${indice.totalBase} dimensões da régua base dividida pelo máximo possível (${indice.baseMaximo}). As dimensões do módulo de IA generativa formam subíndice à parte, de 0 a ${indice.subMaximo}, para não quebrar a comparação com diagnósticos anteriores. O índice serve para comparar documentos avaliados com a mesma régua; não é medida jurídica.`,
+    `O grupo aplicou o protocolo fixo do Diagnóstico da Opacidade: as mesmas perguntas, na mesma ordem, a qualquer documento analisado. São doze perguntas em quatro rodadas, organizadas em ${indice.totalBase} dimensões e quatro eixos (identidade e posicionamento; responsabilidade e riscos; poder unilateral e disputas; tecnologia e linguagem), mais ${indice.totalComplementar} perguntas complementares sobre os deveres do Tema 987 (notificação de conteúdo ilícito e análise; canais de atendimento, transparência e representante no Brasil) e ${indice.totalSub} perguntas do módulo de IA generativa. Para cada dimensão registraram-se a transcrição literal da cláusula, um resumo em linguagem simples e uma nota de 0 a 3 (${DATA.regua.map((texto, nota) => `${nota} = ${texto}`).join('; ')}).`,
+    `O índice de opacidade é a soma das notas das ${indice.totalBase} dimensões da régua base dividida pelo máximo possível (${indice.baseMaximo}). As dimensões do módulo de IA generativa formam subíndice à parte, de 0 a ${indice.subMaximo}, para não quebrar a comparação com diagnósticos anteriores. As perguntas complementares sobre o Tema 987 também ficam fora do índice, com subíndice de 0 a ${indice.complementarMaximo}. O índice serve para comparar documentos avaliados com a mesma régua; não é medida jurídica.`,
     descreverUsoDeIa(pacote),
     descreverConferencia(pacote),
     redacao
@@ -150,7 +150,7 @@ function montarDados(pacote, notaMinima = 0) {
   const dimensoes = comNota.filter((dimensao) => porDimensao.get(dimensao.n).nota >= notaMinima).map((dimensao) => {
     const resposta = porDimensao.get(dimensao.n);
     return [
-      `Dimensão ${dimensao.n}: ${dimensao.name} | Eixo ${dimensao.axis} (${EIXOS[dimensao.axis]})${dimensao.modulo ? ' | módulo de IA generativa' : ''}`,
+      `Dimensão ${dimensao.n}: ${dimensao.name} | Eixo ${dimensao.axis} (${EIXOS[dimensao.axis]})${dimensao.modulo ? ' | módulo de IA generativa' : dimensao.complementar ? ' | pergunta complementar, fora do índice' : ''}`,
       `Nota: ${resposta.nota} de 3`,
       `Trecho literal (${rotuloDaConferencia(resposta)}): ${resposta.trecho_literal || 'omisso'}`,
       `Resumo: ${resposta.resumo || 'sem resumo'}`,
@@ -164,6 +164,7 @@ function montarDados(pacote, notaMinima = 0) {
     `Modelo de encaminhamento para este formato: ${formato.concl}`,
     `Índice de opacidade: ${indice.percentual}% (${indice.base} de ${indice.baseMaximo} pontos na régua base de ${indice.totalBase} dimensões).`,
     `Subíndice do módulo de IA generativa: ${indice.sub} de ${indice.subMaximo} (${indice.respondidasSub} de ${indice.totalSub} dimensões com nota).`,
+    `Subíndice das perguntas complementares sobre os deveres do Tema 987, fora do índice: ${indice.complementar} de ${indice.complementarMaximo} (${indice.respondidasComplementar} de ${indice.totalComplementar} com nota).`,
     ...(foraDaSecao.length ? [`Dimensões com nota 0 ou 1, que ficam fora desta seção por serem pontos favoráveis ou lacunas pequenas: ${foraDaSecao.join('; ')}.`] : []),
     '',
     dimensoes.length ? dimensoes.join('\n\n') : 'Nenhuma dimensão recebeu nota 2 ou 3.'

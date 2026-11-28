@@ -27,6 +27,23 @@ test('módulo de IA generativa forma subíndice de 0 a 12 e não entra no índic
   assert.equal(zerado.percentual, comModulo.percentual);
 });
 
+test('perguntas complementares sobre os deveres do Tema 987 têm subíndice próprio e não entram no índice', () => {
+  const semComplementares = { ...notasDoExemplo, 15: 0, 16: 0 };
+
+  const comNotas = dominio.calcularIndice(DATA.dims, notasDoExemplo);
+  const zerado = dominio.calcularIndice(DATA.dims, semComplementares);
+
+  assert.deepEqual([comNotas.complementar, comNotas.complementarMaximo, comNotas.totalComplementar], [5, 6, 2]);
+  assert.equal(zerado.percentual, comNotas.percentual);
+  assert.equal(zerado.sub, comNotas.sub);
+  assert.equal(comNotas.totalBase, 10);
+});
+
+test('a régua de notas tem uma redação só, de 0 a 3', () => {
+  assert.equal(DATA.regua.length, dominio.NOTA_MAXIMA + 1);
+  assert.ok(DATA.regua.every((texto) => typeof texto === 'string' && texto.length > 5));
+});
+
 test('índice fica marcado como incompleto quando falta nota em dimensão base', () => {
   const indice = dominio.calcularIndice(DATA.dims, { 1: 3, 2: null });
 

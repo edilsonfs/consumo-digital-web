@@ -38,9 +38,11 @@ test('abertura do parecer montada por código', async (t) => {
     assert.match(dados.texto, /1\. Objeto da análise\n\nEste documento analisa os termos de uso de Plataforma Exemplo \(fictícia\), na versão acessada em 10\/11\/2026, disponível em https:\/\/exemplo\.com\/termos e arquivada em https:\/\/web\.archive\.org/);
     assert.match(dados.texto, /2\. Metodologia/);
     assert.match(dados.texto, /dividida pelo máximo possível \(30\)/);
+    assert.match(dados.texto, /mais 2 perguntas complementares sobre os deveres do Tema 987/);
+    assert.match(dados.texto, /nota de 0 a 3 \(0 = claro e favorável ao consumidor; 1 = pequenas lacunas; 2 = vago, genérico ou desfavorável; 3 = omisso em ponto essencial ou cláusula fortemente desfavorável\)/);
     assert.match(dados.texto, /sem consulta a ferramenta de IA nesta etapa/);
     /* Conferência do exemplo: 12 trechos localizados, 1 não localizado (dimensão 9) e 1 descritivo. */
-    assert.match(dados.texto, /12 trechos foram localizados no texto-fonte, 1 não foi localizado e 1 resposta não tem transcrição/);
+    assert.match(dados.texto, /13 trechos foram localizados no texto-fonte, 1 não foi localizado e 2 respostas não têm transcrição/);
     assert.match(dados.texto, /O trecho não localizado depende de checagem no original e não fundamenta as conclusões deste documento/);
     assert.match(dados.texto, /as conclusões são do grupo\.$/);
   });

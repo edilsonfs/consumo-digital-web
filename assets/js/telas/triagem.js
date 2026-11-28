@@ -102,7 +102,7 @@ function regiaoDaAcao() {
       ${doGrupo ? html`<span class="legenda">${doGrupo} pergunta(s) têm texto do grupo sem nota: dê a nota no <a href="#/diagnostico">diagnóstico</a>.</span>` : ''}
       ${temTextoDosTermos() ? '' : html`<span class="legenda">Busque a cópia arquivada ou cole o texto dos termos para liberar a análise.</span>`}
     </div>
-    <p class="legenda">A IA (${estado.ia.ferramenta}) lê o texto acima e responde as ${total} perguntas do Diagnóstico da Opacidade com trecho, resumo e nota de 0 (claro e favorável) a 3 (omisso ou fortemente desfavorável). O texto é enviado ao serviço de IA. Cada trecho é conferido por comparação com o documento, e a nota final é do grupo.</p>`;
+    <p class="legenda">A IA (${estado.ia.ferramenta}) lê o texto acima e responde as ${total} perguntas do Diagnóstico da Opacidade com trecho, resumo e nota de 0 (${DATA.regua[0]}) a 3 (${DATA.regua[3]}). O texto é enviado ao serviço de IA. Cada trecho é conferido por comparação com o documento, e a nota final é do grupo.</p>`;
 }
 
 function linhaDoResultado(item) {
@@ -163,7 +163,7 @@ function resumoDaAnalise() {
       <span class="rotulo">Índice de opacidade${indice.completo ? '' : ' (parcial)'}</span>
       <div class="numero-medio">${indice.percentual}%</div>
       <progress max="${indice.baseMaximo}" value="${indice.base}" aria-label="Índice de opacidade: ${indice.base} de ${indice.baseMaximo} pontos"></progress>
-      <p class="apoio">${indice.respondidasBase} de ${indice.totalBase} dimensões da régua base com nota. Módulo de IA generativa: ${indice.sub} de ${indice.subMaximo}.</p>
+      <p class="apoio">${indice.respondidasBase} de ${indice.totalBase} dimensões da régua base com nota. Fora do índice: módulo de IA generativa ${indice.sub} de ${indice.subMaximo}; deveres do Tema 987 ${indice.complementar} de ${indice.complementarMaximo}.</p>
       ${naoConferidos ? html`<p class="aviso" role="note"><strong>${naoConferidos} trecho(s) não conferido(s).</strong> Confira no documento original antes de usar.</p>` : ''}
       <div><a class="botao" href="#/diagnostico">Abrir o diagnóstico</a></div>
     </section>`;

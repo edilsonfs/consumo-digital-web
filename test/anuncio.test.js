@@ -12,7 +12,9 @@ const RESPOSTAS_DA_IA = [
   { item: 2, resposta: 'nao', justificativa: 'Não cita fonte.', trecho: '' },
   { item: 3, resposta: 'sim', justificativa: 'Informa o preço.', trecho: 'Só hoje por R$ 99' },
   { item: 4, resposta: 'sim', justificativa: 'Foi impulsionada.', trecho: 'Publicação impulsionada pelo anunciante' },
-  { item: 5, resposta: 'indeterminado', justificativa: 'O texto não diz o público.', trecho: '' }
+  { item: 5, resposta: 'indeterminado', justificativa: 'O texto não diz o público.', trecho: '' },
+  { item: 6, resposta: 'nao', justificativa: 'Não há aviso em destaque no início.', trecho: '' },
+  { item: 7, resposta: 'indeterminado', justificativa: 'O texto não diz se há conteúdo gerado por IA.', trecho: '' }
 ];
 
 function iaSimulada(resposta = { pontos: RESPOSTAS_DA_IA }) {
@@ -31,7 +33,7 @@ async function casoComAnuncio(ambiente, cliente, texto = ANUNCIO) {
 }
 
 test('checklist de publicidade verificado pela IA', async (t) => {
-  await t.test('grava os seis pontos com origem IA, confere cada trecho por código e registra a consulta', async () => {
+  await t.test('grava todos os pontos com origem IA, confere cada trecho por código e registra a consulta', async () => {
     const ia = iaSimulada();
     const ambiente = await criarAmbiente({ fetchImpl: ia.fetchImpl, chaveIa: 'chave-de-teste' });
     t.after(ambiente.fechar);
@@ -43,10 +45,10 @@ test('checklist de publicidade verificado pela IA', async (t) => {
 
     assert.equal(status, 200);
     assert.equal(pontos.length, DATA.checkPub.length);
-    assert.deepEqual(pontos.map((ponto) => ponto.resposta), ['nao', 'nao', 'nao', 'sim', 'sim', 'indeterminado']);
+    assert.deepEqual(pontos.map((ponto) => ponto.resposta), ['nao', 'nao', 'nao', 'sim', 'sim', 'indeterminado', 'nao', 'indeterminado']);
     assert.ok(pontos.every((ponto) => ponto.origem === 'ia'));
     /* Trecho existente é conferido; trecho que a IA alterou (ponto 4) é apontado; sem trecho não há o que conferir. */
-    assert.deepEqual(pontos.map((ponto) => ponto.conferido), [true, true, null, true, false, null]);
+    assert.deepEqual(pontos.map((ponto) => ponto.conferido), [true, true, null, true, false, null, null, null]);
     assert.equal(dados.consultas.length, 1);
     assert.equal(dados.consultas[0].pergunta_id, 'Publicidade');
     assert.match(ia.chamadas[0].messages[1].content, /<ANUNCIO>/);

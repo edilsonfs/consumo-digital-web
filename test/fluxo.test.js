@@ -41,7 +41,7 @@ function servicosSimulados({ falhasDeRede = 0 } = {}) {
   return { fetchImpl, estado };
 }
 
-test('fluxo completo: link dos termos, cópia arquivada, análise de opacidade das 14 dimensões e índice', async (t) => {
+test('fluxo completo: link dos termos, cópia arquivada, análise de opacidade de todas as dimensões e índice', async (t) => {
   const servicos = servicosSimulados();
   const ambiente = await criarAmbiente({ fetchImpl: servicos.fetchImpl, chaveIa: 'chave-de-teste' });
   t.after(ambiente.fechar);
@@ -58,9 +58,11 @@ test('fluxo completo: link dos termos, cópia arquivada, análise de opacidade d
 
   assert.equal(arquivo.status, 200);
   assert.match(final.diagnostico.texto_fonte, /intermediadora/);
-  assert.equal(final.respostas.length, 14);
+  assert.equal(final.respostas.length, DATA.dims.length);
   assert.ok(final.respostas.every((resposta) => resposta.nota === 2 && resposta.origem === 'ia'));
-  /* Régua base: 10 dimensões x nota 2 = 20 de 30. O módulo de IA generativa fica à parte: 4 x 2 = 8 de 12. */
+  /* Régua base: 10 dimensões x nota 2 = 20 de 30. Ficam à parte o módulo de IA generativa (4 x 2 = 8 de 12)
+     e as perguntas complementares sobre os deveres do Tema 987 (2 x 2 = 4 de 6). */
+  assert.deepEqual([final.indice.complementar, final.indice.complementarMaximo], [4, 6]);
   assert.deepEqual(
     { base: final.indice.base, percentual: final.indice.percentual, completo: final.indice.completo, sub: final.indice.sub },
     { base: 20, percentual: 67, completo: true, sub: 8 }
@@ -68,9 +70,9 @@ test('fluxo completo: link dos termos, cópia arquivada, análise de opacidade d
   /* Conferência por código: o trecho inventado (dimensão 9) é apontado; a dimensão descritiva (10) não tem o que conferir. */
   assert.deepEqual(final.respostas.filter((resposta) => resposta.conferido === false).map((resposta) => resposta.dimensao), [9]);
   assert.equal(final.respostas.find((resposta) => resposta.dimensao === 10).conferido, null);
-  assert.equal(final.respostas.filter((resposta) => resposta.conferido === true).length, 12);
+  assert.equal(final.respostas.filter((resposta) => resposta.conferido === true).length, DATA.dims.length - 2);
   /* Cada pergunta do protocolo foi enviada uma vez e registrada para o apêndice técnico. */
-  assert.equal(final.consultas.length, 14);
+  assert.equal(final.consultas.length, DATA.dims.length);
   assert.deepEqual(final.consultas.map((consulta) => consulta.pergunta_id), DATA.dims.map((dimensao) => dimensao.pid));
   assert.ok(servicos.estado.perguntas.every((pergunta) => pergunta.includes('<DOCUMENTO>') && pergunta.includes('intermediadora')));
 });

@@ -29,6 +29,10 @@ function render() {
           <div class="pilha junta"><span class="rotulo">Fundamento</span><p class="apoio">${cenario.base}</p></div>
         </section>
         <section class="cartao compacto">
+          <h3>Dois fundamentos que valem em todos os cenários</h3>
+          <ul class="lista">${DATA.fundamentosDados.map((item) => html`<li class="item"><span><strong>${item.ref} · ${item.titulo}.</strong> ${item.texto}</span></li>`)}</ul>
+        </section>
+        <section class="cartao compacto">
           <h3>Debate: o consumidor percebe?</h3>
           <ul class="pontos">
             <li>Quem vê um preço diferente do vizinho percebe que foi decidido por um sistema?</li>
